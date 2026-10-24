@@ -185,6 +185,30 @@ change:
 Its downgrade drops the schema only when it holds no feature model, since it
 cannot tell a table it created from one featuremodel created and filled.
 
+## In the OpenHubs model
+
+`docs/openhubs_spl.uvl.patch` is the change of `splent_spl_openhubs`'s
+`openhubs_spl.uvl` that goes with this feature, to apply once it and the
+releases it asks for are out:
+
+```bash
+cd splent_spl_openhubs && patch -p1 < ../splent_feature_uvl/docs/openhubs_spl.uvl.patch
+```
+
+- the `uvl` group's two packages, featuremodel and flamapy, become one node,
+  `uvl`, with this package, and factlabel and generator stay its children;
+- `featuremodel => dataset | hubfile` and `flamapy => dataset | hubfile`
+  become `uvl => auth | dataset | hubfile`, and `statistics => featuremodel`
+  becomes `statistics => uvl`;
+- `explore => factlabel` goes: explore takes its facets from a registry now;
+- dataset gets the nodes of `DATASET_HOME_ORDER` (`dataset_home_order`,
+  with `home_newest`, `home_most_items` and `home_most_rated`), and
+  `home_most_rated => rating`.
+
+With it, uvlhub validates in its six phases once it pins this feature and
+the releases above and sets `DATASET_HOME_ORDER = "items"`, and a product
+that asks for the best rated first without rating does not.
+
 ## Third-party files
 
 They ship in `assets/vendor`, each with its licence, which the wheel
