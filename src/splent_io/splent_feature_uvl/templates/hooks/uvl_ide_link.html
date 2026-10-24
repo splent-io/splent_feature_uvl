@@ -1,0 +1,12 @@
+{# "Open with Flamapy IDE". It follows the open model through
+   data-workbench-href (the ide_url of its workbench content), and hides on a
+   file that is not a UVL model, which has none. #}
+<a href="{{ url or '#' }}"
+   id="workbench-ide-link" target="_blank" rel="noopener"
+   data-workbench-href="ide_url"
+   class="btn btn-sm btn-light d-inline-flex align-items-center{% if not url %} d-none{% endif %}"
+   data-bs-toggle="tooltip" title="Open in Flamapy IDE">
+    <span class="me-2 small">Open with</span>
+    <img src="{{ url_for('static', filename='media/logos/flamapy_ide.svg') }}"
+         alt="Flamapy IDE" style="height: 14px; width: auto;" />
+</a>

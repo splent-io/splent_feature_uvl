@@ -1,0 +1,42 @@
+{% extends shell('app') %}
+
+{#- The model flamapyIDE asks to import (/dataset/import?import=<url>),
+    named before anything is fetched (UV-1). Importing it is the POST of
+    this form, with its CSRF token: a page that sends a signed-in user here
+    makes the hub fetch nothing. -#}
+{% set title = "Import a model" %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-8">
+        <div class="card">
+            <div class="card-body p-4 p-lg-5">
+                <h1 class="h3 fw-bold mb-3">{{ title }}</h1>
+                <p class="text-muted mb-3">
+                    The model below is fetched from its site and opens in the upload form,
+                    where you check it and describe the dataset before anything is saved.
+                </p>
+                <div class="border rounded p-3 mb-4 font-monospace small text-break" data-import-url>{{ import_url }}</div>
+                {% if allowed_hosts %}
+                <p class="text-muted small mb-4">
+                    Models are imported only from {{ allowed_hosts | join(', ') }}.
+                </p>
+                {% endif %}
+                <form method="post" action="{{ url_for('uvl.import_dataset') }}" class="d-flex flex-wrap gap-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="import" value="{{ import_url }}">
+                    <button type="submit" class="btn btn-primary">Import the model</button>
+                    <a href="{{ url_for('dataset.create_dataset') }}" class="btn btn-light">Upload files instead</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{# ---------- LaTeX Export Modal ---------- #}
+<div class="modal fade" id="latexExportModal" tabindex="-1" aria-labelledby="latexExportModalLabel" aria-hidden="true" data-workbench-dialog>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold mb-0" id="latexExportModalLabel">Export to LaTeX</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <p class="text-muted mb-4">Choose how you want to export your LaTeX file:</p>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-primary text-start p-3 latex-export-option" id="latexExportViewOption">
+                        <div class="d-flex align-items-start gap-3">
+                            <i data-feather="eye" class="text-primary mt-1" aria-hidden="true"></i>
+                            <div class="flex-grow-1">
+                                <h6 class="fw-bold mb-1">View & Copy</h6>
+                                <p class="text-muted small mb-0">See the .tex file in your browser and copy it to paste anywhere</p>
+                            </div>
+                        </div>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary text-start p-3 latex-export-option" id="latexExportDownloadOption">
+                        <div class="d-flex align-items-start gap-3">
+                            <i data-feather="download" class="text-primary mt-1" aria-hidden="true"></i>
+                            <div class="flex-grow-1">
+                                <h6 class="fw-bold mb-1">Download ZIP</h6>
+                                <p class="text-muted small mb-0">.tex file + uvlhighlight package & documentation</p>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ---------- LaTeX View Modal ---------- #}
+<div class="modal fade" id="latexViewModal" tabindex="-1" aria-labelledby="latexViewModalLabel" aria-hidden="true" data-workbench-dialog>
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold mb-0" id="latexViewModalLabel">LaTeX Code</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <div class="position-relative">
+                    <pre id="latexCodeBlock" class="bg-light p-3 rounded workbench-code-block"><code></code></pre>
+                    <button type="button" class="btn btn-sm btn-light position-absolute top-0 end-0 m-2" id="latexCopyButton"
+                            data-bs-toggle="tooltip" title="Copy to clipboard" aria-label="Copy to clipboard">
+                        <i data-feather="copy" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

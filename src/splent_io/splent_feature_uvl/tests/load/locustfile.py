@@ -1,26 +1,28 @@
-from locust import HttpUser, TaskSet, between, task
+from locust import HttpUser, TaskSet, task
 from splent_framework.environment.host import get_host_for_locust_testing
 
 
-class SplentFeatureUvlBehavior(TaskSet):
-    def on_start(self):
-        self.index()
-
-    @task
-    def index(self):
-        # 200 when the route is public, 302 when it requires login.
-        with self.client.get(
-            "/uvl", allow_redirects=False, catch_response=True
-        ) as response:
-            if response.status_code in (200, 302):
+class UVLBehavior(TaskSet):
+    @task(3)
+    def auth_status(self):
+        # flamapyIDE asks it before every save: a 401 for a visitor.
+        with self.client.get("/api/v1/auth/status", catch_response=True) as response:
+            if response.status_code in (200, 401):
                 response.success()
             else:
-                response.failure(
-                    f"SplentFeatureUvl index returned {response.status_code}"
-                )
+                response.failure(f"auth status returned {response.status_code}")
+
+    @task(2)
+    def glencoe(self):
+        self.client.get("/flamapy/to_glencoe/1", name="/flamapy/to_glencoe/[id]")
+
+    @task
+    def latex(self):
+        self.client.get("/hubfile/to_latex/1", name="/hubfile/to_latex/[id]")
 
 
-class SplentFeatureUvlUser(HttpUser):
-    tasks = [SplentFeatureUvlBehavior]
-    wait_time = between(5, 9)
+class UVLUser(HttpUser):
+    tasks = [UVLBehavior]
+    min_wait = 5000
+    max_wait = 9000
     host = get_host_for_locust_testing()

@@ -1,0 +1,123 @@
+{# What a UVL model needs on the dataset page (hubfile.workbench.scripts):
+   the uvl mode of the workbench's CodeMirror, its colours, and the script
+   of the LaTeX export. hubfile draws this after CodeMirror and before its
+   own script, so the mode is there when the editor opens a model. #}
+<style>
+    .cm-uvl-keyword { color: #1d4ed8; font-weight: 600; }
+    .cm-uvl-type    { color: #7c3aed; font-weight: 600; }
+    .cm-uvl-atom    { color: #0f766e; }
+    .cm-uvl-string  { color: #b91c1c; }
+    .cm-uvl-comment { color: #6b7280; font-style: italic; }
+    .cm-uvl-number  { color: #c2410c; }
+    .cm-uvl-op      { color: #334155; }
+
+    /* LaTeX export option buttons — btn-outline-primary flips to a solid blue
+       background on hover/focus/active, but the heading, muted description and
+       icon inside keep their own fixed colors (text-primary/text-muted), so they
+       become nearly invisible against the blue fill. Force them to white. */
+    .latex-export-option:hover,
+    .latex-export-option:focus,
+    .latex-export-option:active {
+        color: #fff;
+    }
+    .latex-export-option:hover h6,
+    .latex-export-option:hover p,
+    .latex-export-option:hover svg,
+    .latex-export-option:focus h6,
+    .latex-export-option:focus p,
+    .latex-export-option:focus svg,
+    .latex-export-option:active h6,
+    .latex-export-option:active p,
+    .latex-export-option:active svg {
+        color: #fff !important;
+    }
+
+    /* The LaTeX code of the view dialog */
+    .workbench-code-block {
+        max-height: 400px; overflow-y: auto; font-size: 0.85rem;
+        font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    }
+</style>
+
+<script nonce="{{ csp_nonce() }}">
+(function defineUvlMode() {
+    if (!window.CodeMirror || !CodeMirror.defineSimpleMode) return;
+    CodeMirror.defineSimpleMode("uvl", {
+        start: [
+            { regex: /\/\/.*/, token: "uvl-comment" },
+            { regex: /"(?:[^\\"]|\\.)*"?/, token: "uvl-string" },
+            { regex: /\b(?:features|constraints|include|namespace|imports|as)\b/, token: "uvl-keyword" },
+            { regex: /\b(?:mandatory|optional|alternative|or|cardinality)\b/, token: "uvl-type" },
+            { regex: /\b(?:Boolean|Integer|Real|String)\b/, token: "uvl-type" },
+            { regex: /\b(?:true|false)\b/, token: "uvl-atom" },
+            { regex: /\b\d+(?:\.\d+)?\b/, token: "uvl-number" },
+            { regex: /(?:=>|<=>|==|!=|<=|>=|&&|\|\||!|=|\+|-|\*|\/|<|>)/, token: "uvl-op" }
+        ],
+        meta: { lineComment: "//" }
+    });
+})();
+
+// ---------- LaTeX export ----------
+// The model open in the workbench, and its LaTeX links (the latex and
+// latex_zip workbench links this feature adds to a UVL model).
+function uvlOpenModel() {
+    const id = window.workbenchCurrentFileId ? window.workbenchCurrentFileId() : null;
+    const models = (window.WORKBENCH && window.WORKBENCH.models) || [];
+    return models.find(m => m.id === id) || null;
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const exportButton = document.getElementById('workbench-export-latex');
+    const copyButton = document.getElementById('latexCopyButton');
+    if (!exportButton || !copyButton) return;
+
+    copyButton.addEventListener('click', () => {
+        const content = document.getElementById('latexCodeBlock').querySelector('code').textContent;
+        navigator.clipboard.writeText(content).then(() => {
+            const originalTitle = copyButton.getAttribute('data-bs-original-title') || copyButton.getAttribute('title') || 'Copy to clipboard';
+            const tooltip = bootstrap.Tooltip.getOrCreateInstance(copyButton);
+            tooltip.setContent({ '.tooltip-inner': 'Copied!' });
+            tooltip.show();
+            setTimeout(() => {
+                tooltip.hide();
+                tooltip.setContent({ '.tooltip-inner': originalTitle });
+            }, 1500);
+        }).catch(() => alert('Failed to copy'));
+    });
+
+    exportButton.addEventListener('click', () => {
+        const model = uvlOpenModel();
+        const urls = (model && model.exportUrls) || {};
+        if (!urls.latex) return;
+
+        const modal = new bootstrap.Modal(document.getElementById('latexExportModal'));
+        modal.show();
+
+        document.getElementById('latexExportViewOption').onclick = () => {
+            fetch(urls.latex)
+                .then(r => r.json().then(data => {
+                    // A file that cannot be read answers 500 and no content.
+                    if (!r.ok || typeof data.content !== 'string') {
+                        throw new Error(data.error || `HTTP ${r.status}`);
+                    }
+                    return data;
+                }))
+                .then(data => {
+                    modal.hide();
+                    const viewModal = new bootstrap.Modal(document.getElementById('latexViewModal'));
+                    document.getElementById('latexCodeBlock').querySelector('code').textContent = '\n' + data.content;
+                    viewModal.show();
+                })
+                .catch(err => {
+                    console.error('Error fetching LaTeX content:', err);
+                    alert(`Error loading LaTeX content: ${err.message}`);
+                });
+        };
+
+        document.getElementById('latexExportDownloadOption').onclick = () => {
+            window.location.href = urls.latex_zip;
+            modal.hide();
+        };
+    });
+});
+</script>

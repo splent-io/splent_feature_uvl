@@ -1,7 +1,277 @@
-from splent_io.splent_feature_uvl.repositories import UvlRepository
+import logging
+import os
+from typing import Any
+
+from antlr4 import CommonTokenStream, FileStream
+from antlr4.error.ErrorListener import ErrorListener
+from flamapy.interfaces.python.flamapy_feature_model import FLAMAFeatureModel
+from flamapy.metamodels.bdd_metamodel.operations import BDDMetrics
+from flamapy.metamodels.bdd_metamodel.transformations import FmToBDD  # noqa
+from flamapy.metamodels.fm_metamodel.models import FeatureModel as FlamaModel
+from flamapy.metamodels.fm_metamodel.operations import FMMetrics
+from flamapy.metamodels.pysat_metamodel.operations import PySATMetrics  # noqa
+from flamapy.metamodels.pysat_metamodel.transformations import FmToPysat  # noqa
+from uvl.UVLCustomLexer import UVLCustomLexer
+from uvl.UVLPythonParser import UVLPythonParser
+
 from splent_framework.services.BaseService import BaseService
+from splent_framework.services.service_locator import service_proxy
+
+from splent_io.splent_feature_hubfile.storage import StorageService
+from splent_io.splent_feature_hubfile.tasks import run_task
+
+from splent_io.splent_feature_uvl.artifact import UVL_TYPE
+from splent_io.splent_feature_uvl.models import FeatureModel
+from splent_io.splent_feature_uvl.repositories import FeatureModelRepository
+
+logger = logging.getLogger(__name__)
+
+TRANSFORM_TASK = "splent_io.splent_feature_uvl.tasks.transform_hubfile"
 
 
-class UvlService(BaseService):
+class FeatureModelService(BaseService):
+    """The feature models of the datasets, one per UVL model (featuremodel's
+    service, under the same name: statistics asks for it)."""
+
     def __init__(self):
-        super().__init__(UvlRepository())
+        super().__init__(FeatureModelRepository())
+        self.hubfile_service = service_proxy("HubfileService")
+
+    def count_feature_models(self) -> int:
+        return self.repository.count_feature_models()
+
+    @staticmethod
+    def attach_feature_model(hubfile) -> None:
+        """Give a UVL model that joins a dataset its feature model, and count
+        it on the dataset: the ingest handler of the uvl type (hubfile's
+        registry), in the transaction that stores the file."""
+        if hubfile.feature_model_id is not None:
+            return
+        feature_model = FeatureModel(dataset_id=hubfile.dataset_id)
+        hubfile.feature_model = feature_model
+        dataset = hubfile.dataset
+        if dataset is not None:
+            dataset.feature_model_count = (dataset.feature_model_count or 0) + 1
+
+    def create_from_uvl_files(
+        self, dataset, base_dir: str = None
+    ) -> list[FeatureModel]:
+        """Store every UVL model under ``base_dir`` as a file of ``dataset``,
+        each one with its feature model, keeping the folders it is in.
+
+        When ``base_dir`` is omitted the UVL files are taken from the owning
+        user's temp folder. The files go to the storage (hubfile's, by key)
+        and leave ``base_dir`` once the batch, a single unit of work, commits.
+        The files are taken as they are: the checks of their type are the
+        upload's (hubfile's uploads).
+        """
+        from splent_io.splent_feature_hubfile import artifacts
+
+        source_dir = base_dir or dataset.user.temp_folder()
+        kind = artifacts.get_type(UVL_TYPE)
+
+        created_models = []
+        for subdir, _, files in os.walk(source_dir):
+            rel_dir = os.path.relpath(subdir, source_dir)
+            rel_dir = "" if rel_dir == "." else rel_dir.replace(os.sep, "/")
+
+            for filename in sorted(files):
+                # Whatever the case of the extension: a Model.UVL was
+                # skipped here, after the route had accepted it (UV-2).
+                if kind is None or not kind.takes(filename):
+                    continue
+
+                hubfile = self.hubfile_service.store_file(
+                    dataset.id,
+                    os.path.join(subdir, filename),
+                    directory_path=rel_dir,
+                    artifact_type=UVL_TYPE,
+                    release_source=True,
+                )
+                logger.info(
+                    f"[FM] Hubfile {hubfile.id} created for FeatureModel "
+                    f"{hubfile.feature_model_id}"
+                )
+                created_models.append(hubfile.feature_model)
+
+        self.repository.session.commit()
+        logger.info(
+            f"[FM] {len(created_models)} feature models created for dataset {dataset.id}"
+        )
+        return created_models
+
+    def group_loose_files(self, dataset) -> list[FeatureModel]:
+        """Give every UVL model of the dataset without a feature model its
+        own one: files stored before this feature was installed, which
+        joined their dataset without the uvl type's handler."""
+        from splent_io.splent_feature_hubfile.artifacts import type_of
+
+        created = []
+        for hubfile in dataset.files():
+            if hubfile.feature_model_id is not None or type_of(hubfile) != UVL_TYPE:
+                continue
+            feature_model = self.repository.create(commit=False, dataset_id=dataset.id)
+            hubfile.feature_model_id = feature_model.id
+            created.append(feature_model)
+        self.repository.session.commit()
+        return created
+
+
+class _UVLErrorListener(ErrorListener):
+    """Collects lexer/parser syntax problems as human-readable messages."""
+
+    def __init__(self):
+        self.errors: list[str] = []
+
+    def syntaxError(self, recognizer, offendingSymbol, line, column, msg, e):
+        kind = "warning" if "\\t" in msg else "error"
+        self.errors.append(
+            f"The UVL has the following {kind} that prevents reading it: Line {line}:{column} - {msg}"
+        )
+
+
+class FlamapyService:
+    """Stateless service around the flamapy toolchain: the check of a model,
+    its metrics and its derived formats. Owns no entity of its own."""
+
+    def __init__(self):
+        self.hubfile_service = service_proxy("HubfileService")
+
+    @staticmethod
+    def ide_url(hubfile) -> str:
+        """URL that opens a hubfile in flamapyIDE (ide.ide_url), a template
+        global as well."""
+        from splent_io.splent_feature_uvl.ide import ide_url
+
+        return ide_url(hubfile)
+
+    def get_metrics(self, fm_model: FlamaModel) -> list[dict[str, Any]]:
+        return FMMetrics().execute(fm_model).get_result()
+
+    def get_analysis_results(self, fm_model: FlamaModel) -> list[dict[str, Any]]:
+        return BDDMetrics().execute(fm_model).get_result()
+
+    def send_transformed_file(self, file_id: int, subdirectory: str):
+        """The response that hands a derived export of a hubfile over, as
+        an attachment named after the model, or None if it has not been
+        generated yet."""
+        from splent_io.splent_feature_uvl.formats import DERIVED_FORMATS
+
+        hubfile = self.hubfile_service.get_or_404(file_id)
+        return StorageService().send_derived(
+            hubfile, subdirectory, DERIVED_FORMATS[subdirectory], as_attachment=True
+        )
+
+    def _scoped_hubfiles(self, dataset_id):
+        """The UVL models, of one dataset or of all of them."""
+        from splent_io.splent_feature_hubfile.artifacts import type_of
+        from splent_io.splent_feature_hubfile.models import Hubfile
+
+        query = Hubfile.query
+        if dataset_id is not None:
+            query = query.filter(Hubfile.dataset_id == dataset_id)
+        return [
+            hubfile
+            for hubfile in query.order_by(Hubfile.id).all()
+            if type_of(hubfile) == UVL_TYPE
+        ]
+
+    def count_hubfiles_missing_formats(self, dataset_id: int | None = None) -> dict:
+        from splent_io.splent_feature_uvl.formats import missing_derived_formats
+
+        storage = StorageService()
+        pending = missing_source = 0
+        for hubfile in self._scoped_hubfiles(dataset_id):
+            if not storage.exists(hubfile):
+                missing_source += 1
+            elif missing_derived_formats(hubfile, storage):
+                pending += 1
+        return {"pending": pending, "missing_source": missing_source}
+
+    def enqueue_missing_format_transforms(
+        self, dataset_id: int | None = None, force: bool = False, timeout: int = 120
+    ) -> dict:
+        """Enqueue ``transform_hubfile`` for every UVL model missing a derived
+        download format (or all of them when ``force``). Returns a summary."""
+        from splent_io.splent_feature_uvl.formats import (
+            enabled,
+            missing_derived_formats,
+        )
+
+        storage = StorageService()
+        hubfiles = self._scoped_hubfiles(dataset_id)
+        summary = {
+            "total": len(hubfiles),
+            "enqueued": [],
+            "up_to_date": 0,
+            "missing_source": [],
+            "failed": [],
+        }
+
+        for hubfile in hubfiles:
+            if not storage.exists(hubfile):
+                summary["missing_source"].append(hubfile.id)
+                continue
+
+            pending = enabled() if force else missing_derived_formats(hubfile, storage)
+            if not pending:
+                summary["up_to_date"] += 1
+                continue
+
+            try:
+                run_task(TRANSFORM_TASK, hubfile_id=hubfile.id, timeout=timeout)
+                summary["enqueued"].append((hubfile.id, pending))
+            except Exception as exc:
+                summary["failed"].append((hubfile.id, str(exc)))
+
+        return summary
+
+    @classmethod
+    def validate_on_ingest(cls, path: str, name: str) -> list[str]:
+        """The syntax check of a UVL model that comes in, the validator of
+        the uvl type in hubfile's registry: what is wrong with it, nothing
+        when it parses."""
+        result, status_code = cls().check_uvl(path)
+        if status_code == 200:
+            return []
+        errors = result.get("errors") or [result.get("error") or "Invalid UVL model."]
+        return [f"{name}: {error}" for error in errors]
+
+    def check_uvl(self, filepath: str):
+        error_listener = _UVLErrorListener()
+        try:
+            # UTF-8, with or without a BOM: antlr reads ASCII by default, and
+            # refused a model with an accent in a comment as an internal
+            # error.
+            input_stream = FileStream(filepath, encoding="utf-8-sig")
+            lexer = UVLCustomLexer(input_stream)
+            lexer.removeErrorListeners()
+            lexer.addErrorListener(error_listener)
+
+            stream = CommonTokenStream(lexer)
+            parser = UVLPythonParser(stream)
+            parser.removeErrorListeners()
+            parser.addErrorListener(error_listener)
+            # Actually drive the parser: antlr streams are lazy, so without
+            # invoking the entry rule no token is consumed and the error
+            # listener never fires, reporting garbage as a valid model.
+            parser.featureModel()
+
+            if error_listener.errors:
+                logger.warning(
+                    f"[UVL Parser] Syntax errors detected: {error_listener.errors}"
+                )
+                return {"errors": error_listener.errors}, 400
+
+            try:
+                FLAMAFeatureModel(filepath)
+                return {"message": "Valid Model"}, 200
+            except Exception as fe:
+                logger.warning(f"[UVL Parser] FLAMA failed but will be ignored: {fe}")
+                return {
+                    "message": "Valid Model (FLAMA transformation skipped due to unsupported attributes)"
+                }, 200
+
+        except Exception as e:
+            logger.exception(f"[UVL Parser] Unexpected error during parsing: {e}")
+            return {"error": f"Internal error during UVL check, {e}"}, 500

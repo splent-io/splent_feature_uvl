@@ -1,6 +1,10 @@
 # splent_feature_uvl
 
-The `uvl` feature of a [SPLENT](https://splent.io) product line.
+The `uvl` feature of a [SPLENT](https://splent.io) product line: the UVL
+artifact type of a hub. It is everything a hub needs to hold models of the
+Universal Variability Language, on top of a core that holds any file
+(dataset and hubfile). uvlhub is the hub that selects it, and a hub without
+it takes its own kind of files with no UVL anywhere.
 
 A SPLENT feature is a Python package that a product composes with others:
 its models, routes, services, templates and hooks are registered when the
@@ -8,11 +12,199 @@ product starts. What this feature provides and requires is listed in the
 `[tool.splent.contract]` section of `pyproject.toml`, which
 `splent feature:contract --write` keeps in sync with the source.
 
+It merges two features, featuremodel (up to 0.4.0) and flamapy (up to
+0.3.0), with what was UVL in dataset (0.5), hubfile (0.5) and explore (0.3):
+see [Taking over featuremodel and flamapy](#taking-over-featuremodel-and-flamapy).
+It is GPL-3.0-or-later, as the UVL layer is (decision D8).
+
 ## Use it in a product
 
 ```bash
 splent feature:add splent_feature_uvl
 ```
+
+It requires dataset, hubfile 0.6.0 or later (the slots of its workbench)
+and auth.
+
+## The UVL model, a file type of the hub
+
+hubfile keeps a registry of the file types a hub takes (its
+`artifacts.py`). This feature registers the UVL model there, `uvl`
+(`artifact.py`):
+
+- the upload zone takes the extensions `UVL_EXTENSIONS` names, whatever
+  their case, up to `UVL_MAX_SIZE`, and a dataset's archive keeps them in
+  its `uvl` folder;
+- every model that comes in is checked, wherever from (the upload zone, a
+  ZIP, GitHub, the import by URL, the API, a replaced file or a new
+  version): flamapy's parser reads it, as UTF-8 with or without a BOM, and
+  one that does not parse is refused with the line and column of what is
+  wrong. The check is always on (UV-2);
+- each model that joins a dataset gets its feature model, in the
+  transaction that stores it, and is counted in the dataset's
+  `feature_model_count`;
+- once the transaction commits, each model is transformed into the formats
+  `UVL_DERIVED_FORMATS` keeps, Glencoe, DIMACS and SPLOT by default, under
+  the model's key in hubfile's storage. A dataset's archive carries them as
+  uvlhub did (`glencoe/<folder>/model.json`), and `/flamapy/to_glencoe`,
+  `/flamapy/to_cnf` and `/flamapy/to_splot` hand them over to whoever may
+  read the dataset.
+
+`is_uvl(name)` answers, for every place that asks, whether a file is a UVL
+model.
+
+```bash
+splent feature:uvl generate [--force] [--dataset ID]   # the missing formats
+splent feature:uvl pending [--dataset ID]              # how many are missing
+```
+
+### The feature model
+
+`FeatureModel` is one per UVL model, in uvlhub's table, `feature_model`,
+and each file points at it through `Hubfile.feature_model_id`, a column this
+feature adds to hubfile's table. The extension is declared
+(`[tool.splent.refinement.extends]`), and this feature's migrations own the
+column. API v1 hands `feature_model_id` out, so the table stays while that
+API does (D14).
+
+## On the dataset page
+
+hubfile's file workbench shows any file. This feature fills the room it
+leaves for a model (`hooks.py`):
+
+- a model opens in the editor's `uvl` mode, under the UVL logo;
+- the export menu offers the formats the hub makes;
+- "Export to LaTeX" shows the model as a uvlhighlight listing, or hands
+  over a ZIP with the `.tex` and the uvlhighlight package (José Miguel
+  Horcas', LPPL-1.3c, shipped with its licence) so it compiles:
+  `/hubfile/to_latex/<id>` and `/hubfile/to_latex_zip/<id>`, uvlhub's
+  addresses;
+- "Open with Flamapy IDE" opens the model in `FLAMAPY_IDE_URL`.
+
+On a file that is not a model none of it shows. On dataset's upload form,
+this feature's bundle checks a model's syntax in the browser as it is
+dropped, before the server checks it again.
+
+## Importing a model by URL
+
+flamapyIDE sends the user to `/dataset/import?import=<url>` (`remote_import.py`).
+The GET names the model and asks to confirm, and fetches nothing, so a page
+that sends a signed-in user there makes the hub read nothing. The POST of
+that confirmation, with the form's CSRF token, fetches the model through a
+safe fetch (`safe_fetch.py`, UV-1):
+
+- only from the hosts in `UVL_IMPORT_ALLOWED_HOSTS`, by their exact name;
+- never from a host that resolves to an address that is not public
+  (private, loopback, link-local, multicast or reserved), and the
+  connection goes to the address that was checked, never to a second
+  lookup;
+- following no redirect;
+- at most `UVL_IMPORT_MAX_SIZE`, within `UVL_IMPORT_TIMEOUT` seconds.
+
+The model is staged in an upload of its own, checked as every file that
+comes in is, and dataset's upload form opens with it. dataset served this
+page, fetching on the GET, up to 0.5.
+
+## The bridge with flamapyIDE
+
+flamapyIDE (https://ide.flamapy.org) saves a model to the hub with the
+user's session, from its own site. This feature owns that bridge (UV-11,
+`ide.py`):
+
+- `GET /api/v1/auth/status` tells the IDE who is signed in, with uvlhub
+  2.12's contract (CO-1). A visitor gets a 401 with `authenticated: false`,
+  a message naming the site and a `login_url`, plus `signup_url` and
+  `orcid_url` when the product serves those pages, the ones dataset's
+  upload names. A signed-in user gets a 200 with `user`: `id`, `email`,
+  `name`, `surname`, `affiliation` and `orcid`, read from the profile when
+  the product keeps them and null otherwise.
+- That route and dataset's `POST /api/v1/datasets/upload` answer the sites
+  in `FLAMAPY_IDE_ORIGINS` with CORS and credentials, and no other site.
+  CORS decides which sites may read these answers in a browser, not which
+  ones may send a request.
+
+The IDE's calls only carry the user's cookies if the session cookie allows
+cross-site requests. The framework sets it SameSite=Lax, so a browser sends
+it with no call from the IDE's site, and the IDE is answered as a visitor.
+Relaxing the cookie is not a setting to flip on its own: the upload takes
+the session outside CSRF, so any site could then post a model as the user.
+
+## What explore narrows by
+
+When the product has explore 0.4.0 or later, this feature registers two of
+its facets: the number of UVL models of a dataset, counted, which the
+explore page offers as a range, and the feature model of each file, which a
+hit on a file carries.
+
+## Configuration
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `FLAMAPY_IDE_ORIGINS` | `["https://ide.flamapy.org"]` | The IDE's sites. Exact origins only: the schema refuses a `*` or another pattern, since these routes answer with the user's cookies |
+| `FLAMAPY_IDE_URL` | `"https://ide.flamapy.org"` | The IDE a model opens in. Empty draws no link |
+| `UVL_EXTENSIONS` | `[".uvl"]` | The extensions of a UVL model, whatever their case |
+| `UVL_MAX_SIZE` | `"10M"` | The largest UVL model the hub takes (`0` for no limit) |
+| `UVL_DERIVED_FORMATS` | `["glencoe", "dimacs", "splot"]` | The formats every model is transformed into |
+| `UVL_IMPORT_ALLOWED_HOSTS` | `["ide.flamapy.org", "raw.githubusercontent.com"]` | The hosts a model may be imported from by URL. `DATASET_IMPORT_ALLOWED_HOSTS` in dataset up to 0.5 |
+| `UVL_IMPORT_MAX_SIZE` | `"10M"` | The most an imported model may have. `DATASET_IMPORT_MAX_BYTES` in dataset up to 0.5 |
+| `UVL_IMPORT_TIMEOUT` | `15` | The seconds the fetch of an imported model may take in all |
+
+Each one has its type in `[tool.splent.config_schema]`, which
+`product:validate` checks a product's value against and the framework
+resolves at boot.
+
+## Taking over featuremodel and flamapy
+
+featuremodel and flamapy are retired: their last releases, featuremodel
+0.4.0 and flamapy 0.3.0, stay for the products that pin them, and no
+product pins them together with this feature, which serves the same routes,
+the same file type and the same table.
+
+This feature keeps featuremodel's tables as they are, and the id of the
+revision that created them, `846acdf9eed2`. Its script creates the
+`feature_model` table and `hubfiles.feature_model_id` only when they are
+not there, so a database featuremodel migrated is not migrated again: no
+table is created twice and no row moves. This feature's version table,
+`alembic_splent_feature_uvl`, starts empty and records `846acdf9eed2`.
+
+A product that moves from featuremodel and flamapy to this feature, in one
+change:
+
+1. take featuremodel and flamapy out. featuremodel's migrations are applied,
+   so `feature:remove` asks for `--force`. **Never roll featuremodel back**
+   (`db:rollback splent_feature_featuremodel` while it is declared): its
+   downgrade drops the table and every feature model in it;
+2. add this feature, hubfile 0.6.0 and the releases that follow featuremodel
+   and flamapy out (dataset, explore, statistics);
+3. `splent db:upgrade`: `846acdf9eed2` finds the schema and leaves it;
+4. optionally, `splent db:rollback splent_feature_featuremodel` once it is no
+   longer declared: the CLI sees an orphan and only removes its row from
+   `splent_migrations`. Its version table, `alembic_splent_feature_featuremodel`,
+   is left behind and harmless.
+
+Its downgrade drops the schema only when it holds no feature model, since it
+cannot tell a table it created from one featuremodel created and filled.
+
+## Third-party files
+
+They ship in `assets/vendor`, each with its licence, which the wheel
+carries too (`MANIFEST.in`). They were hubfile's up to 0.5.
+
+| Files | Version | Licence | Used by |
+|-------|---------|---------|---------|
+| `npm/uvl-parser`, `npm/antlr4` | 0.5.0, 4.13.2 | LGPL-3.0, BSD-3-Clause | The check of a dropped model in the browser, from this feature's bundle |
+| `uvlhighlight` | 1.3 | LPPL-1.3c | The LaTeX export's ZIP, so its .tex compiles. A missing package is a 500, not a ZIP that does not compile |
+| `uvl/uvl_logo.svg` | | See below | The header of the workbench's panel on a UVL model |
+
+The UVL logo is the one uvlhub drew from its own static folder. It comes
+with no licence statement, and uvlhub's repository declares none, so it is
+shipped as the Universal Variability Language's mark, to name the language
+in the panel, and its terms are still to be confirmed with the UVL authors.
+The "Open with Flamapy IDE" link draws the IDE's logo from the product's
+static folder (`media/logos/flamapy_ide.svg`), as flamapy did.
+
+The Python side is flamapy 2.5.0 and its parsers (GPL-3.0-or-later and
+their own licences), pinned in `pyproject.toml`.
 
 ## Develop
 
@@ -24,7 +216,7 @@ splent feature:contract splent_feature_uvl
 ## Release
 
 ```bash
-splent feature:release splent_feature_uvl --dry-run --bump patch
+splent feature:release splent_feature_uvl --dry-run --bump minor
 splent feature:release splent_feature_uvl
 ```
 

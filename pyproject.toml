@@ -13,7 +13,18 @@ license = "GPL-3.0-or-later"
 license-files = ["COPYING"]
 
 dependencies = [
-
+    # The check of a model, its metrics and the formats derived from it.
+    "flamapy==2.5.0",
+    "flamapy-fw==2.5.0",
+    "flamapy-fm==2.5.0",
+    "flamapy-sat==2.5.0",
+    "flamapy-bdd==2.5.0",
+    "uvlparser==2.5.0",
+    "antlr4-python3-runtime==4.13.1",
+    "python-sat==0.1.8.dev17",
+    "dd==0.6.0",
+    # The CORS of the routes flamapyIDE calls with the user's session.
+    "flask-cors==6.0.2",
 ]
 
 [tool.setuptools]
@@ -31,6 +42,12 @@ exclude = ["*.tests", "*.tests.*"]
 # the sync. The licenses of what is vendored are in both.
 [tool.setuptools.package-data]
 "splent_io.splent_feature_uvl" = [
+    # uvlhub's sample models, which the seeder stores.
+    "uvl_examples/*.uvl",
+    # uvlhighlight, the LaTeX package the LaTeX export puts in its ZIP,
+    # whole: the .sty, its documentation and example, its README and its
+    # LICENSE.txt.
+    "assets/vendor/uvlhighlight/*",
     "assets/vendor/**/LICENSE*",
     "assets/vendor/**/*.LICENSE*",
     "assets/vendor/**/NOTICE*",
@@ -46,39 +63,55 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.41.0"
 
-# ── Feature Contract ──────────────────────────────────────────────────────────
-# Declares what this feature provides to and requires from the product.
-# Used by `splent feature:check` and `splent product:derive` for validation.
+# ── Feature Contract (auto-generated) ────────────────────────────────────────
+# Run `splent feature:contract --write` to refresh it from the source.
+# A refresh keeps description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis),
+# requires.features_optional (what the scan infers is added to it)
+# and provides.routes_manual (routes built from configuration at
+# registration time, which have no literal path to find in source).
 [tool.splent.contract]
-description = "uvl feature"
+description = "The UVL artifact type of a hub: the UVL model as a file type (its mandatory check, its feature model, its Glencoe, DIMACS and SPLOT formats), its viewer and LaTeX export, the import by URL and the bridge with flamapyIDE"
+archetype = "full"
 
 [tool.splent.contract.provides]
-# Routes exposed by this feature
-routes = ["/uvl"]
-# Blueprint names registered into Flask
+routes     = ["/api/v1/auth/status", "/dataset/import", "/dataset/import/", "/flamapy/to_cnf/<int:file_id>", "/flamapy/to_glencoe/<int:file_id>", "/flamapy/to_splot/<int:file_id>", "/flamapy/valid/<int:file_id>", "/hubfile/to_latex/<int:file_id>", "/hubfile/to_latex_zip/<int:file_id>"]
 blueprints = ["uvl_bp"]
-# SQLAlchemy models introduced by this feature
-models = []
-# CLI commands added by this feature
-commands = []
+models     = ["FeatureModel"]
+commands   = ["generate", "pending"]
+hooks      = ["dataset.form.scripts", "hubfile.workbench.actions", "hubfile.workbench.content", "hubfile.workbench.dialogs", "hubfile.workbench.export_items", "hubfile.workbench.file_urls", "hubfile.workbench.file_view", "hubfile.workbench.scripts"]
+services   = ["FeatureModelService", "FlamapyService"]
+signals    = []
+translations = []
+docker     = []
+
+[tool.splent.contract.provides.commands_help]
+generate = { usage = "[OPTIONS]", help = "Generate the missing download formats (Glencoe, DIMACS, SPLOT) of the UVL models." }
+pending = { usage = "[OPTIONS]", help = "Show how many hubfiles are missing at least one download format." }
 
 [tool.splent.contract.requires]
-# Other SPLENT features this feature depends on (e.g. ["auth", "mail"])
-features = []
-# Environment variables this feature expects to be set. The app.config
-# keys it reads and sets nowhere go to config_keys, which feature:contract
-# writes when there is one
-env_vars = []
+features = ["auth", "dataset>=0.6.0", "hubfile>=0.6.0"]
+features_optional = ["explore>=0.4.0"]
+env_vars = ["FLAMAPY_IDE_ORIGINS", "FLAMAPY_IDE_URL", "UVL_DERIVED_FORMATS", "UVL_EXTENSIONS", "UVL_IMPORT_ALLOWED_HOSTS", "UVL_IMPORT_MAX_SIZE", "UVL_IMPORT_TIMEOUT", "UVL_MAX_SIZE"]
+signals  = ["hubfile-created"]
 
-# ── Extension points ──────────────────────────────────────────────────────────
-# Declares what other features can override or extend via refinement.
-# See: splent feature:xray
 [tool.splent.contract.extensible]
-services = []
-templates = []
-models = []
-hooks = []
-routes = false
+services  = ["FeatureModelService", "FlamapyService"]
+templates = ["hooks/uvl_export_items.html", "hooks/uvl_ide_link.html", "hooks/uvl_latex_button.html", "hooks/uvl_latex_dialogs.html", "hooks/uvl_workbench_scripts.html", "uvl/import.html"]
+models    = ["FeatureModel"]
+hooks     = ["dataset.form.scripts", "hubfile.workbench.actions", "hubfile.workbench.content", "hubfile.workbench.dialogs", "hubfile.workbench.export_items", "hubfile.workbench.file_urls", "hubfile.workbench.file_view", "hubfile.workbench.scripts"]
+routes    = true
+
+# ── Refinement ────────────────────────────────────────────────────────────────
+# Extends hubfile's Hubfile with feature_model_id, the feature model of each
+# UVL file, which this feature's migrations own. Everything else it adds to
+# hubfile goes through hubfile's own registry of file types and the slots of
+# its workbench, so nothing of hubfile is overridden.
+[tool.splent.refinement]
+refines = "splent_feature_hubfile"
+
+[tool.splent.refinement.extends]
+models = [{ target = "Hubfile", mixin = "HubfileFeatureModelMixin" }]
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 # What this feature reads from the environment, and what it falls back to.
@@ -97,4 +130,43 @@ routes = false
 # Keys ending in _HOST_PORT get the product's port offset, so two products
 # can run at once.
 [tool.splent.config]
-# UVL_EXAMPLE = "value"
+# The flamapyIDE sites that may ask /api/v1/auth/status who is signed in and
+# post a model to dataset's /api/v1/datasets/upload, both with the user's
+# cookies. Exact origins only.
+FLAMAPY_IDE_ORIGINS = ["https://ide.flamapy.org"]
+# The flamapyIDE the workbench's "Open with Flamapy IDE" opens a model in.
+# Empty draws no link.
+FLAMAPY_IDE_URL = "https://ide.flamapy.org"
+# The extensions of a UVL model, whatever their case, and the largest one the
+# hub takes: the uvl type of hubfile's registry, which the upload zone, its
+# help text and the upload's request cap read.
+UVL_EXTENSIONS = [".uvl"]
+UVL_MAX_SIZE = "10M"
+# The formats every model is transformed into, which a dataset's archive
+# carries and the workbench offers.
+UVL_DERIVED_FORMATS = ["glencoe", "dimacs", "splot"]
+# The hosts a model may be imported from by URL (/dataset/import?import=),
+# flamapyIDE's way in. Any other host is refused, and so is one that
+# resolves to an address that is not public. dataset called it
+# DATASET_IMPORT_ALLOWED_HOSTS up to 0.5.
+UVL_IMPORT_ALLOWED_HOSTS = ["ide.flamapy.org", "raw.githubusercontent.com"]
+# The most an imported model may have (DATASET_IMPORT_MAX_BYTES up to
+# dataset 0.5), and the seconds its fetch may take in all.
+UVL_IMPORT_MAX_SIZE = "10M"
+UVL_IMPORT_TIMEOUT = 15
+
+# ── Parameters ────────────────────────────────────────────────────────────
+# The type and limits of each key above, which product:validate checks a
+# product's value against and the framework (1.22.0 and later) resolves at
+# boot: default < product < environment, a value of the wrong type stopping
+# the start instead of falling back to the default. derivation: the product
+# decides it, and an environment that changes it is drift.
+[tool.splent.config_schema]
+FLAMAPY_IDE_ORIGINS = { type = "list", pattern = "https?://[A-Za-z0-9.-]+(:[0-9]+)?/?", bind = "derivation", help = "Sites of flamapyIDE that reach the hub with the user's session. Exact origins, never a pattern." }
+FLAMAPY_IDE_URL = { type = "url", bind = "derivation", help = "The flamapyIDE a model opens in. Empty draws no link." }
+UVL_EXTENSIONS = { type = "list", pattern = "\\.?[A-Za-z0-9][A-Za-z0-9._-]*", bind = "derivation", help = "Extensions of a UVL model, whatever their case." }
+UVL_MAX_SIZE = { type = "size", bind = "derivation", help = "Largest UVL model the hub takes, as 10M, 1G or a number of bytes. 0 means no limit." }
+UVL_DERIVED_FORMATS = { type = "list", choices = ["glencoe", "dimacs", "splot"], bind = "derivation", help = "Formats every model is transformed into." }
+UVL_IMPORT_ALLOWED_HOSTS = { type = "list", pattern = "[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*\\.?", bind = "derivation", help = "Host names a model may be imported from by URL, each by its exact name." }
+UVL_IMPORT_MAX_SIZE = { type = "size", bind = "derivation", help = "Most an imported model may have, as 10M or a number of bytes. 0 keeps the default: an import always has a cap." }
+UVL_IMPORT_TIMEOUT = { type = "int", min = 1, max = 300, bind = "derivation", help = "Seconds the fetch of an imported model may take in all." }
