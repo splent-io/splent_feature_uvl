@@ -1,0 +1,34 @@
+# Frontend assets: the whole tree, not only the compiled bundles.
+#
+# A feature that registers a plain stylesheet with register_asset("css", …)
+# serves it straight from assets/css, and a vendored library lives under
+# assets/vendor. Shipping assets/dist alone put no stylesheet at all in the
+# built package, so every production image came up without its theme, its
+# skin and its editor, while development looked fine because that path
+# installs the checkout in place and reads the files off disk. A vendored
+# package's ES and CommonJS modules (.mjs, .cjs) are JavaScript as much as
+# its .js: antlr4 and mustache ship their builds that way.
+recursive-include src/splent_io/splent_feature_uvl/assets *.css *.js *.mjs *.cjs *.map *.json
+recursive-include src/splent_io/splent_feature_uvl/assets *.svg *.png *.jpg *.jpeg *.gif *.webp *.ico
+recursive-include src/splent_io/splent_feature_uvl/assets *.woff *.woff2 *.ttf *.eot
+
+# The license of everything vendored: <lib>.LICENSE or <lib>.LICENSE.md next
+# to each library, and the LICENSE, license.md, NOTICE and notices.txt an npm
+# package or a runtime brings. None of them matches the patterns above, so a
+# package carried the code without the terms it comes under, and a feature
+# that listed them here lost the lines to feature:sync-template.
+recursive-include src/splent_io/splent_feature_uvl/assets/vendor LICENSE* *.LICENSE* NOTICE* notices.txt license.md
+recursive-include src/splent_io/splent_feature_uvl/assets/js LICENSE* *.LICENSE* NOTICE* notices.txt license.md
+
+# Build inputs, never shipped.
+prune src/splent_io/splent_feature_uvl/assets/node_modules
+
+# Jinja templates (feature views + hook fragments)
+recursive-include src/splent_io/splent_feature_uvl/templates *.html
+
+# Translations. The .mo is what gettext reads at runtime; the .po travels
+# with it so the next translator has something to edit.
+recursive-include src/splent_io/splent_feature_uvl/translations *.mo *.po *.pot
+
+# Alembic migration config and scripts
+recursive-include src/splent_io/splent_feature_uvl/migrations *.py *.ini *.mako
