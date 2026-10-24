@@ -23,8 +23,10 @@ It is GPL-3.0-or-later, as the UVL layer is (decision D8).
 splent feature:add splent_feature_uvl
 ```
 
-It requires dataset, hubfile 0.6.0 or later (the slots of its workbench)
-and auth.
+It requires auth, dataset 0.6.0 or later (its registries of formats and
+download names, and the import page it no longer serves) and hubfile 0.6.0
+or later (the slots of its workbench), and uses explore 0.4.0 or later when
+the product has it.
 
 ## The UVL model, a file type of the hub
 
