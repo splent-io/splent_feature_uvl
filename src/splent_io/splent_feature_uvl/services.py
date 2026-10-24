@@ -53,6 +53,26 @@ class FeatureModelService(BaseService):
         if dataset is not None:
             dataset.feature_model_count = (dataset.feature_model_count or 0) + 1
 
+    @staticmethod
+    def detach_feature_model(hubfile) -> None:
+        """Let go of the feature model of a UVL model that leaves a dataset
+        that stays (a file removed from a draft or from a new version, DL-4),
+        and count it off the dataset: the removal handler of the uvl type
+        (hubfile's registry), in the transaction that removes the file. A
+        feature model another file still points at stays."""
+        feature_model = hubfile.feature_model
+        if feature_model is None:
+            return
+        others = [file for file in feature_model.hubfiles if file is not hubfile]
+        hubfile.feature_model = None
+        if others:
+            return
+        dataset = feature_model.dataset
+        if dataset is None:
+            return
+        dataset.feature_models.remove(feature_model)
+        dataset.feature_model_count = max((dataset.feature_model_count or 0) - 1, 0)
+
     def create_from_uvl_files(
         self, dataset, base_dir: str = None
     ) -> list[FeatureModel]:

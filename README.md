@@ -44,7 +44,9 @@ hubfile keeps a registry of the file types a hub takes (its
   wrong. The check is always on (UV-2);
 - each model that joins a dataset gets its feature model, in the
   transaction that stores it, and is counted in the dataset's
-  `feature_model_count`;
+  `feature_model_count`; a model taken out of a dataset that stays (a file
+  removed from a draft or a new version, hubfile's `remove`, from hubfile
+  0.8.0) takes its feature model with it and is counted off;
 - once the transaction commits, each model is transformed into the formats
   `UVL_DERIVED_FORMATS` keeps, Glencoe, DIMACS and SPLOT by default, under
   the model's key in hubfile's storage. A dataset's archive carries them as

@@ -3,6 +3,8 @@ featuremodel tests), and the column this feature adds to Hubfile."""
 
 import os
 
+import pytest
+
 from splent_framework.db import db
 
 from splent_io.splent_feature_uvl.models import FeatureModel
@@ -190,3 +192,61 @@ def test_a_file_that_is_not_a_uvl_model_gets_no_feature_model(
 
     assert FeatureModelService().group_loose_files(dataset) == []
     assert notes.feature_model_id is None
+
+
+def _model_in(dataset, tmp_path, name):
+    from splent_io.splent_feature_hubfile.services import HubfileService
+
+    model = tmp_path / name
+    model.write_text("features\n    Root")
+    return HubfileService().store_file(dataset.id, str(model))
+
+
+def test_a_uvl_model_that_leaves_a_dataset_takes_its_feature_model(
+    clean_database, storage, make_user, make_dataset, tmp_path
+):
+    """A file removed from a draft or a new version (DL-4): the type's
+    removal handler lets go of its feature model and counts it off."""
+    dataset = make_dataset(make_user(), doi=None)
+    kept = _model_in(dataset, tmp_path, "kept.uvl")
+    gone = _model_in(dataset, tmp_path, "gone.uvl")
+    db.session.commit()
+    gone_model_id = gone.feature_model_id
+
+    FeatureModelService.detach_feature_model(gone)
+    db.session.delete(gone)
+    db.session.commit()
+
+    assert db.session.get(FeatureModel, gone_model_id) is None
+    assert [fm.id for fm in dataset.feature_models] == [kept.feature_model_id]
+    assert dataset.feature_model_count == 1
+
+
+def test_the_removal_handler_is_the_uvl_types(test_app):
+    from splent_io.splent_feature_hubfile import artifacts
+
+    if not hasattr(artifacts, "register_removal_handler"):
+        pytest.skip("hubfile older than 0.8.0 has no removal handlers")
+    assert FeatureModelService.detach_feature_model in artifacts._removal_handlers.get(
+        "uvl", []
+    )
+
+
+def test_hubfile_removes_a_uvl_model_with_its_feature_model(
+    clean_database, storage, make_user, make_dataset, tmp_path
+):
+    from splent_io.splent_feature_hubfile.services import HubfileService
+
+    if not hasattr(HubfileService, "remove"):
+        pytest.skip("hubfile older than 0.8.0 removes no single file")
+    dataset = make_dataset(make_user(), doi=None)
+    hubfile = _model_in(dataset, tmp_path, "m.uvl")
+    db.session.commit()
+    feature_model_id = hubfile.feature_model_id
+
+    HubfileService().remove(hubfile)
+    db.session.commit()
+
+    assert db.session.get(FeatureModel, feature_model_id) is None
+    assert dataset.files() == []
+    assert dataset.feature_model_count == 0

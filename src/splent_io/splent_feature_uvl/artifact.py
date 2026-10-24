@@ -9,7 +9,9 @@ type is (register_uvl_type):
 - its check, always on (UV-2): the syntax of every model that comes in,
   wherever from, flamapy's parser (FlamapyService.validate_on_ingest);
 - what happens as a model joins a dataset: its feature model
-  (FeatureModelService.attach_feature_model);
+  (FeatureModelService.attach_feature_model), and as it leaves one that
+  stays, a file removed from a draft: the feature model goes with it
+  (detach_feature_model);
 - what is derived from each model: the formats of formats.py.
 
 And what dataset says of the files of the type: their media type and the
@@ -80,6 +82,10 @@ def register_uvl_type(config=None) -> None:
     artifacts.register_ingest_handler(
         UVL_TYPE, FeatureModelService.attach_feature_model
     )
+    # hubfile 0.8.0 and later: a file taken out of a dataset that stays.
+    register_removal = getattr(artifacts, "register_removal_handler", None)
+    if register_removal is not None:
+        register_removal(UVL_TYPE, FeatureModelService.detach_feature_model)
     formats.register(config)
 
     fair_metadata.register_format(UVL_TYPE, UVL_MEDIA_TYPE, UVL_SPEC)
