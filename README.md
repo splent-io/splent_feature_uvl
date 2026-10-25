@@ -238,15 +238,47 @@ statistics took its slots from a registry. uvlhub validates in its six
 phases with `DATASET_HOME_ORDER = "items"`, and a product that asks for the
 best rated first without rating does not.
 
+## Frontend
+
+The bundle is `assets/js/scripts.js`, the check of a dropped model in the
+browser: hubfile's upload zone runs it (`window.SPLENT.hubfile.fileChecks`)
+before the server checks the file again. The SPLENT toolchain builds it into
+`assets/dist/uvl.bundle.js` (entry `uvl`, a classic script), which dataset's
+upload form loads after hubfile's bundle (`dataset.form.scripts`).
+`uvl-parser` 0.5.0 is an npm dependency in `frontend/package.json`, with the
+antlr4 4.13.2 it brings, locked in `frontend/package-lock.json`, and
+nothing of them is vendored any more. `frontend/webpack.extra.js` resolves
+the `fs` antlr4 imports to nothing, since the browser never reads a file.
+
+Neither package carries its licence file on npm, so the feature keeps their
+repositories' in `frontend/licenses/` and names them in
+`splent.licenseTexts`, and the release puts them in `third_party.json`.
+uvl-parser 0.5.0 declares no licence id either: it ships by a
+`splent.licenseExceptions` entry, with its reason and an expiry, until
+upstream declares the LGPL-3.0 its repository's LICENSE is.
+
+The workbench's uvl mode is an inline script of
+`hooks/uvl_workbench_scripts.html` that defines it on hubfile's CodeMirror,
+which this feature declares it consumes (`splent.consumes`, `CodeMirror`
+`^5.65.16` from hubfile), so `product:validate` checks the product's hubfile
+provides it. The templates use the shell's Bootstrap, its CSS and its
+feather icons, declared in `splent.shell`.
+
+```bash
+splent feature:compile uvl            # build it once, in development mode
+splent feature:compile uvl --verify   # the files match assets/meta/manifest.json
+splent feature:npm uvl outdated       # a newer uvl-parser?
+```
+
 ## Third-party files
 
-They ship in `assets/vendor`, each with its licence, which the wheel
-carries too (`MANIFEST.in`). They were hubfile's up to 0.5.
+Besides what the bundle ships, a few files of others live in
+`assets/vendor`, each with its licence, which the wheel carries too
+(`MANIFEST.in` and `[tool.setuptools.package-data]`).
 
 | Files | Version | Licence | Used by |
 |-------|---------|---------|---------|
-| `npm/uvl-parser`, `npm/antlr4` | 0.5.0, 4.13.2 | LGPL-3.0, BSD-3-Clause | The check of a dropped model in the browser, from this feature's bundle |
-| `uvlhighlight` | 1.3 | LPPL-1.3c | The LaTeX export's ZIP, so its .tex compiles. A missing package is a 500, not a ZIP that does not compile |
+| `uvlhighlight` | 1.3 | LPPL-1.3c | The LaTeX export's ZIP, so its .tex compiles. A missing package is a 500, not a ZIP that does not compile. Declared in `splent.vendored`, with the sha256 of its `.sty`, so the release checks it and lists it in the SBOM; LPPL is a licence the release gate names for review |
 | `uvl/uvl_logo.svg` | | See below | The header of the workbench's panel on a UVL model |
 
 The UVL logo is the one uvlhub drew from its own static folder. It comes

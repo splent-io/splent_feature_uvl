@@ -1,0 +1,50 @@
+{
+  "name": "@splent-io/splent_feature_uvl",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": "^24.22.1",
+    "npm": "^11.19.1"
+  },
+  "dependencies": {
+    "uvl-parser": "0.5.0"
+  },
+  "splent": {
+    "schema": 1,
+    "entries": {
+      "uvl": "./js/scripts.js"
+    },
+    "shell": {
+      "bootstrap": "^5.2.0",
+      "bootstrap-css": "^5.2.0",
+      "icons": "feather"
+    },
+    "consumes": {
+      "CodeMirror": {
+        "feature": "hubfile",
+        "range": "^5.65.16"
+      }
+    },
+    "vendored": [
+      {
+        "name": "uvlhighlight",
+        "version": "1.3",
+        "license": "LPPL-1.3c",
+        "source": "José Miguel Horcas, uvlhighlight v1.3 (2026/04/13), the LaTeX package of UVL listings",
+        "path": "vendor/uvlhighlight/uvlhighlight.sty",
+        "sha256": "5161d611f62de8dccde136b250f3cced501d0164d40e624aab35d5131532fba3"
+      }
+    ],
+    "licenseTexts": {
+      "antlr4": "licenses/antlr4.LICENSE.txt",
+      "uvl-parser": "licenses/uvl-parser.LICENSE"
+    },
+    "licenseExceptions": [
+      {
+        "package": "uvl-parser",
+        "reason": "0.5.0 declares no licence in its package.json and ships no LICENSE; its repository's is the LGPL-3.0 (frontend/licenses/uvl-parser.LICENSE, in splent.licenseTexts), which a GPL-3.0-or-later feature may ship. Asked upstream (Universal-Variability-Language/uvl-parser) to declare it.",
+        "expires": "2027-01-31"
+      }
+    ]
+  }
+}

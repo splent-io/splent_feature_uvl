@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "feature": "splent_feature_uvl",
+  "mode": "production",
+  "entries": {
+    "uvl": {
+      "type": "classic",
+      "js": [
+        "uvl.bundle.js"
+      ],
+      "css": []
+    }
+  },
+  "files": {
+    "uvl.bundle.js": {
+      "size": 214201,
+      "sha256": "2f86ec8ce82cef91a466c9f173293d42a9e73f7ec65c28f22d1379f271e374ca",
+      "sha384": "UGkNi8px1cnD4FCUMjhguobQfeHNOH1X+66S9saWalFlaJjaZGbWHNQrtpzGb8Lb"
+    }
+  },
+  "bundled": [
+    {
+      "name": "antlr4",
+      "version": "4.13.2",
+      "license": "BSD-3-Clause",
+      "origin": "feature"
+    },
+    {
+      "name": "uvl-parser",
+      "version": "0.5.0",
+      "license": null,
+      "origin": "feature"
+    },
+    {
+      "name": "webpack",
+      "version": "5.112.2",
+      "license": "MIT",
+      "origin": "toolchain"
+    }
+  ],
+  "peers": {},
+  "shell": {
+    "bootstrap": "^5.2.0",
+    "bootstrap-css": "^5.2.0",
+    "icons": "feather"
+  },
+  "provides": {},
+  "consumes": {
+    "CodeMirror": {
+      "feature": "hubfile",
+      "range": "^5.65.16"
+    }
+  },
+  "csp": {},
+  "toolchain": {
+    "image": "splent-frontend:992b934de69bfb23",
+    "context": "992b934de69bfb23975584661d2af6f125c97ae54121be996ea10c2b56ac34df",
+    "node": "24.22.1",
+    "npm": "11.19.1",
+    "webpack": "5.112.2"
+  },
+  "lock_sha256": "0da60185afc13031bb7023effb884a92e8da51c469a86b46ad45f0afbe8f1b4e"
+}

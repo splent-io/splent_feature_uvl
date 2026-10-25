@@ -18,15 +18,14 @@ app.log.*
 # macOS system files
 .DS_Store
 
-# Build artifacts: the package build's, at the root, and the bundles and
-# source maps webpack writes to assets/dist. Only those: the dist/ of a
-# vendored npm package is its source here, webpack resolves the package
-# through it, and a library's own .map ships with it. Ignoring every dist/
-# and *.map kept them out of the repository, and dataset and hubfile
-# un-ignored them by hand, which feature:sync-template would have undone.
+# Build artifacts: the package build's, at the root, and what the SPLENT
+# toolchain writes from frontend/: the bundle in assets/dist and the
+# manifest, licences and SBOM of what it shipped in assets/meta.
+# feature:release builds both and commits them with the tag.
 /build/
 /dist/
 src/*/*/assets/dist/
+src/*/*/assets/meta/
 
 # Coverage reports
 .coverage
@@ -44,7 +43,8 @@ uploads
 .version
 deployments.log
 
-# Node.js dependencies
+# Node.js dependencies: frontend/node_modules, installed from
+# frontend/package-lock.json, which is versioned
 node_modules/
 
 # Compiled translations are NOT ignored. gettext reads .mo and only .mo,

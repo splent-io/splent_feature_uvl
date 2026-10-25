@@ -8,7 +8,7 @@
 # installs the checkout in place and reads the files off disk. A vendored
 # package's ES and CommonJS modules (.mjs, .cjs) are JavaScript as much as
 # its .js: antlr4 and mustache ship their builds that way.
-recursive-include src/splent_io/splent_feature_uvl/assets *.css *.js *.mjs *.cjs *.map *.json
+recursive-include src/splent_io/splent_feature_uvl/assets *.css *.js *.mjs *.cjs *.json
 recursive-include src/splent_io/splent_feature_uvl/assets *.svg *.png *.jpg *.jpeg *.gif *.webp *.ico
 recursive-include src/splent_io/splent_feature_uvl/assets *.woff *.woff2 *.ttf *.eot
 
@@ -19,6 +19,22 @@ recursive-include src/splent_io/splent_feature_uvl/assets *.woff *.woff2 *.ttf *
 # that listed them here lost the lines to feature:sync-template.
 recursive-include src/splent_io/splent_feature_uvl/assets/vendor LICENSE* *.LICENSE* NOTICE* notices.txt license.md
 recursive-include src/splent_io/splent_feature_uvl/assets/js LICENSE* *.LICENSE* NOTICE* notices.txt license.md
+
+# The licenses webpack takes out of a production bundle, into
+# <bundle>.LICENSE.txt beside it, which the bundle's first line points to.
+# feature:release builds the bundle that way and commits it with the tag.
+recursive-include src/splent_io/splent_feature_uvl/assets/dist *.LICENSE.txt
+
+# What the SPLENT toolchain wrote beside the bundle: assets/meta holds the
+# manifest, third_party.json (the licence texts of what the bundle ships)
+# and the SBOM, which the *.json above already takes. No .map: a production
+# build writes none, and the asset route serves none.
+#
+# The declaration the bundle was built from goes in the sdist only; the
+# wheel carries its projection in the contract. Files of the feature's own
+# that no pattern here takes go in [tool.setuptools.package-data] of
+# pyproject.toml, which feature:sync-template leaves alone.
+include frontend/package.json frontend/package-lock.json
 
 # Build inputs, never shipped.
 prune src/splent_io/splent_feature_uvl/assets/node_modules
