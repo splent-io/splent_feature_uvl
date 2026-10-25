@@ -159,20 +159,22 @@ anyone may read. An older statistics counted them itself, through
 
 ## Configuration
 
-| Variable | Default | Meaning |
-|----------|---------|---------|
-| `FLAMAPY_IDE_ORIGINS` | `["https://ide.flamapy.org"]` | The IDE's sites. Exact origins only: the schema refuses a `*` or another pattern, since these routes answer with the user's cookies |
-| `FLAMAPY_IDE_URL` | `"https://ide.flamapy.org"` | The IDE a model opens in. Empty draws no link |
-| `UVL_EXTENSIONS` | `[".uvl"]` | The extensions of a UVL model, whatever their case |
-| `UVL_MAX_SIZE` | `"10M"` | The largest UVL model the hub takes (`0` for no limit) |
-| `UVL_DERIVED_FORMATS` | `["glencoe", "dimacs", "splot"]` | The formats every model is transformed into |
-| `UVL_IMPORT_ALLOWED_HOSTS` | `["ide.flamapy.org", "raw.githubusercontent.com"]` | The hosts a model may be imported from by URL. `DATASET_IMPORT_ALLOWED_HOSTS` in dataset up to 0.5 |
-| `UVL_IMPORT_MAX_SIZE` | `"10M"` | The most an imported model may have. `DATASET_IMPORT_MAX_BYTES` in dataset up to 0.5 |
-| `UVL_IMPORT_TIMEOUT` | `15` | The seconds the fetch of an imported model may take in all |
+| Variable | Type | Default | Meaning |
+|---|---|---|---|
+| `FLAMAPY_IDE_ORIGINS` | list of origins | `["https://ide.flamapy.org"]` | The IDE's sites. Exact origins only: the schema refuses a `*` or another pattern, since these routes answer with the user's cookies |
+| `FLAMAPY_IDE_URL` | url | `"https://ide.flamapy.org"` | The IDE a model opens in. Empty draws no link |
+| `UVL_EXTENSIONS` | list | `[".uvl"]` | The extensions of a UVL model, whatever their case |
+| `UVL_MAX_SIZE` | size | `"10M"` | The largest UVL model the hub takes (`0` for no limit) |
+| `UVL_DERIVED_FORMATS` | list of `glencoe`, `dimacs`, `splot` | `["glencoe", "dimacs", "splot"]` | The formats every model is transformed into |
+| `UVL_IMPORT_ALLOWED_HOSTS` | list of host names | `["ide.flamapy.org", "raw.githubusercontent.com"]` | The hosts a model may be imported from by URL. `DATASET_IMPORT_ALLOWED_HOSTS` in dataset up to 0.5 |
+| `UVL_IMPORT_MAX_SIZE` | size | `"10M"` | The most an imported model may have. `0` keeps the default, since an import always has a cap. `DATASET_IMPORT_MAX_BYTES` in dataset up to 0.5 |
+| `UVL_IMPORT_TIMEOUT` | int, `1` to `300` | `15` | The seconds the fetch of an imported model may take in all |
 
 Each one has its type in `[tool.splent.config_schema]`, which
 `product:validate` checks a product's value against and the framework
-resolves at boot.
+resolves at boot. All are of `derivation` bind, the product's decision. A
+`size` is written as `10M`, `1G` or a number of bytes, an extension with or
+without its leading dot, and a host by its exact name, with no pattern.
 
 ## Taking over featuremodel and flamapy
 
@@ -208,27 +210,33 @@ cannot tell a table it created from one featuremodel created and filled.
 
 ## In the OpenHubs model
 
+`uvl` is a child of `tipo_artefacto` in `repositorio`, the or-group of the
+kinds of file a hub takes, next to `generic_files` (hubfile's generic type),
+with `factlabel` and `generator` as its optional children. A hub may take
+both, and one that leaves `uvl` out takes its own kind of files with no UVL
+anywhere. Its constraints are `uvl => auth`, `uvl => dataset` and
+`uvl => hubfile`: it extends hubfile's `Hubfile` and asks dataset who may
+read a model, so it loads after both. explore and statistics name no
+artifact type, and this feature fills their registries when the product has
+them, so neither requires it.
+
 `docs/openhubs_spl.uvl.patch` is the change of `splent_spl_openhubs`'s
-`openhubs_spl.uvl` that goes with this feature, to apply once it and the
-releases it asks for are out:
+`openhubs_spl.uvl` that came with this feature, applied since:
 
-```bash
-cd splent_spl_openhubs && patch -p1 < ../splent_feature_uvl/docs/openhubs_spl.uvl.patch
-```
-
-- the `uvl` group's two packages, featuremodel and flamapy, become one node,
-  `uvl`, with this package, and factlabel and generator stay its children;
+- the `uvl` group's two packages, featuremodel and flamapy, became one node,
+  `uvl`, with this package, and factlabel and generator stayed its children;
 - `featuremodel => dataset | hubfile` and `flamapy => dataset | hubfile`
-  become `uvl => auth | dataset | hubfile`, and `statistics => featuremodel`
-  becomes `statistics => uvl`;
-- `explore => factlabel` goes: explore takes its facets from a registry now;
-- dataset gets the nodes of `DATASET_HOME_ORDER` (`dataset_home_order`,
+  became `uvl => auth | dataset | hubfile`;
+- `explore => factlabel` went: explore takes its facets from a registry;
+- dataset got the nodes of `DATASET_HOME_ORDER` (`dataset_home_order`,
   with `home_newest`, `home_most_items` and `home_most_rated`), and
   `home_most_rated => rating`.
 
-With it, uvlhub validates in its six phases once it pins this feature and
-the releases above and sets `DATASET_HOME_ORDER = "items"`, and a product
-that asks for the best rated first without rating does not.
+The patch also turned `statistics => featuremodel` into
+`statistics => uvl`, which a later version of the model dropped once
+statistics took its slots from a registry. uvlhub validates in its six
+phases with `DATASET_HOME_ORDER = "items"`, and a product that asks for the
+best rated first without rating does not.
 
 ## Third-party files
 
