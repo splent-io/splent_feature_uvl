@@ -7,13 +7,10 @@ name = "splent_feature_uvl"
 version = "0.5.0"
 readme = "README.md"
 requires-python = ">=3.13"
-# The UVL layer's license (decision D8): GPL-3.0-or-later, the license of
-# flamapy and of the features this one merges. COPYING holds its text.
 license = "GPL-3.0-or-later"
 license-files = ["COPYING"]
 
 dependencies = [
-    # The check of a model, its metrics and the formats derived from it.
     "flamapy==2.5.0",
     "flamapy-fw==2.5.0",
     "flamapy-fm==2.5.0",
@@ -23,7 +20,6 @@ dependencies = [
     "antlr4-python3-runtime==4.13.1",
     "python-sat==0.1.8.dev17",
     "dd==0.6.0",
-    # The CORS of the routes flamapyIDE calls with the user's session.
     "flask-cors==6.0.2",
 ]
 
@@ -35,18 +31,9 @@ include-package-data = true
 where = ["src"]
 exclude = ["*.tests", "*.tests.*"]
 
-# The files the package carries besides its modules. MANIFEST.in, which
-# feature:sync-template rewrites, ships the assets, templates, translations
-# and migrations. This table is the feature's own: a file type only this
-# feature ships (a runtime, the wheels it installs) goes here and survives
-# the sync. The licenses of what is vendored are in both.
 [tool.setuptools.package-data]
 "splent_io.splent_feature_uvl" = [
-    # uvlhub's sample models, which the seeder stores.
     "uvl_examples/*.uvl",
-    # uvlhighlight, the LaTeX package the LaTeX export puts in its ZIP,
-    # whole: the .sty, its documentation and example, its README and its
-    # LICENSE.txt.
     "assets/vendor/uvlhighlight/*",
     "assets/vendor/**/LICENSE*",
     "assets/vendor/**/*.LICENSE*",
@@ -63,13 +50,6 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.41.0"
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Run `splent feature:contract --write` to refresh it from the source.
-# A refresh keeps description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis),
-# requires.features_optional (what the scan infers is added to it)
-# and provides.routes_manual (routes built from configuration at
-# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "The UVL artifact type of a hub: the UVL model as a file type (its mandatory check, its feature model, its Glencoe, DIMACS and SPLOT formats), its viewer and LaTeX export, the import by URL and the bridge with flamapyIDE"
 archetype = "full"
@@ -112,33 +92,12 @@ csp      = {}
 bundled  = { "antlr4" = "4.13.2 BSD-3-Clause", "uvl-parser" = "0.5.0 UNKNOWN", "webpack" = "5.112.2 MIT" }
 manifest_sha256 = "7e8f49f35c6ffc9c8bdd2c157ba2224e4553280cd878c07b4f31b4c0b80e1f13"
 
-# ── Refinement ────────────────────────────────────────────────────────────────
-# Extends hubfile's Hubfile with feature_model_id, the feature model of each
-# UVL file, which this feature's migrations own. Everything else it adds to
-# hubfile goes through hubfile's own registry of file types and the slots of
-# its workbench, so nothing of hubfile is overridden.
 [tool.splent.refinement]
 refines = "splent_feature_hubfile"
 
 [tool.splent.refinement.extends]
 models = [{ target = "Hubfile", mixin = "HubfileFeatureModelMixin" }]
 
-# ── Configuration ─────────────────────────────────────────────────────────────
-# What this feature reads from the environment, and what it falls back to.
-# One line per variable, the value being the default.
-#
-# This is where a default belongs, whether or not the feature ships a
-# container: docker/.env.example only exists for features that bring a
-# service, and a setting is not infrastructure. A product overrides any of
-# these in its own [tool.splent.config]; it never copies the ones it agrees
-# with. `splent product:env --merge` and `splent product:build` both read
-# this, so dev and deploy see the same values.
-#
-# Types map to what an env file can hold: true becomes "true", a list
-# becomes a comma separated string. A table, a list of tables and a list
-# item with a comma cannot, and stop the merge: write one key per value.
-# Keys ending in _HOST_PORT get the product's port offset, so two products
-# can run at once.
 [tool.splent.config]
 # The flamapyIDE sites that may ask /api/v1/auth/status who is signed in and
 # post a model to dataset's /api/v1/datasets/upload, both with the user's
@@ -165,12 +124,6 @@ UVL_IMPORT_ALLOWED_HOSTS = ["ide.flamapy.org", "raw.githubusercontent.com"]
 UVL_IMPORT_MAX_SIZE = "10M"
 UVL_IMPORT_TIMEOUT = 15
 
-# ── Parameters ────────────────────────────────────────────────────────────
-# The type and limits of each key above, which product:validate checks a
-# product's value against and the framework (1.22.0 and later) resolves at
-# boot: default < product < environment, a value of the wrong type stopping
-# the start instead of falling back to the default. derivation: the product
-# decides it, and an environment that changes it is drift.
 [tool.splent.config_schema]
 FLAMAPY_IDE_ORIGINS = { type = "list", pattern = "https?://[A-Za-z0-9.-]+(:[0-9]+)?/?", bind = "derivation", help = "Sites of flamapyIDE that reach the hub with the user's session. Exact origins, never a pattern." }
 FLAMAPY_IDE_URL = { type = "url", bind = "derivation", help = "The flamapyIDE a model opens in. Empty draws no link." }
