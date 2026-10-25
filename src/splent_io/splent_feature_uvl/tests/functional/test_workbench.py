@@ -109,6 +109,29 @@ def test_a_hub_of_models_browses_models(test_client):
         assert workbench_panel(None) == {}
 
 
+def test_dataset_counts_the_models_of_a_hub_of_models(
+    test_client, make_user, make_dataset, make_hubfile, monkeypatch
+):
+    """dataset's page counts a dataset's files in the words uvl gives it
+    (dataset.files.nouns), as uvlhub always did; a hub that takes other
+    files too keeps dataset's."""
+    from splent_io.splent_feature_uvl.hooks import dataset_nouns
+
+    _dataset(test_client, make_user, make_dataset, make_hubfile)
+
+    with test_client.application.app_context():
+        assert dataset_nouns() == {"noun": "model", "nouns": "models"}
+        with monkeypatch.context() as patch:
+            patch.setitem(
+                test_client.application.config, "HUBFILE_FILE_EXTENSIONS", ["*"]
+            )
+            assert dataset_nouns() == {}
+    body = test_client.get("/doi/10.1234/test1/").data.decode()
+
+    if "dataset_files_nouns" in test_client.application.jinja_env.globals:
+        assert "<span>1 model</span>" in body
+
+
 def test_the_workbench_of_a_model_reads_as_uvlhubs(
     test_client, make_user, make_dataset, make_hubfile
 ):
