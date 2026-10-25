@@ -247,8 +247,12 @@ before the server checks the file again. The SPLENT toolchain builds it into
 upload form loads after hubfile's bundle (`dataset.form.scripts`).
 `uvl-parser` 0.5.0 is an npm dependency in `frontend/package.json`, with the
 antlr4 4.13.2 it brings, locked in `frontend/package-lock.json`, and
-nothing of them is vendored any more. `frontend/webpack.extra.js` resolves
-the `fs` antlr4 imports to nothing, since the browser never reads a file.
+nothing of them is vendored any more. Both import Node's `fs`, which the
+browser has not got: `frontend/webpack.extra.js` resolves it to
+`assets/js/no-fs.js`, which says nothing is a file, so uvl-parser parses
+the text it is given and logs nothing (its own `fs.statSync` probe threw and
+logged an error on every model, which the copy vendored here had been
+patched to keep quiet).
 
 Neither package carries its licence file on npm, so the feature keeps their
 repositories' in `frontend/licenses/` and names them in

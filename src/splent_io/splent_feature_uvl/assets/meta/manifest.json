@@ -13,9 +13,9 @@
   },
   "files": {
     "uvl.bundle.js": {
-      "size": 214201,
-      "sha256": "2f86ec8ce82cef91a466c9f173293d42a9e73f7ec65c28f22d1379f271e374ca",
-      "sha384": "UGkNi8px1cnD4FCUMjhguobQfeHNOH1X+66S9saWalFlaJjaZGbWHNQrtpzGb8Lb"
+      "size": 214046,
+      "sha256": "f4cd90b435071b0896919bbf35d0ffb91238cb282e7d7740a4807583233385af",
+      "sha384": "nEKi/FKNWNTVpbZ5yIrQCwepF/uEQj/C+x411e3rM04E1viaEUmu/Ec/DO69AEym"
     }
   },
   "bundled": [
