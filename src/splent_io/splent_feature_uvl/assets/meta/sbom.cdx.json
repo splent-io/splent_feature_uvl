@@ -1,0 +1,113 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:5258e07c-bcf9-45a4-b13f-c5dbb30cf872",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-10-25T16:33:24+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "splent_cli",
+          "version": "1.47.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:pypi/splent_feature_uvl@0.5.0",
+      "name": "splent_feature_uvl",
+      "version": "0.5.0",
+      "purl": "pkg:pypi/splent_feature_uvl@0.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0-or-later"
+          }
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/antlr4@4.13.2",
+      "name": "antlr4",
+      "version": "4.13.2",
+      "purl": "pkg:npm/antlr4@4.13.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "splent:origin",
+          "value": "feature"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/uvl-parser@0.5.0",
+      "name": "uvl-parser",
+      "version": "0.5.0",
+      "purl": "pkg:npm/uvl-parser@0.5.0",
+      "licenses": [],
+      "properties": [
+        {
+          "name": "splent:origin",
+          "value": "feature"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/webpack@5.112.2",
+      "name": "webpack",
+      "version": "5.112.2",
+      "purl": "pkg:npm/webpack@5.112.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "splent:origin",
+          "value": "toolchain"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "vendored:uvlhighlight@1.3",
+      "name": "uvlhighlight",
+      "version": "1.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "LPPL-1.3c"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "splent:origin",
+          "value": "vendored"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5161d611f62de8dccde136b250f3cced501d0164d40e624aab35d5131532fba3"
+        }
+      ]
+    }
+  ]
+}

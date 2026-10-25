@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_uvl"
-version = "0.4.0"
+version = "0.5.0"
 readme = "README.md"
 requires-python = ">=3.13"
 # The UVL layer's license (decision D8): GPL-3.0-or-later, the license of
@@ -101,6 +101,16 @@ templates = ["hooks/uvl_export_items.html", "hooks/uvl_ide_link.html", "hooks/uv
 models    = ["FeatureModel"]
 hooks     = ["dataset.files.nouns", "dataset.form.scripts", "hubfile.workbench.actions", "hubfile.workbench.content", "hubfile.workbench.dialogs", "hubfile.workbench.export_items", "hubfile.workbench.file_urls", "hubfile.workbench.file_view", "hubfile.workbench.panel", "hubfile.workbench.scripts"]
 routes    = true
+
+[tool.splent.contract.frontend]
+entries  = ["uvl"]
+peers    = {}
+shell    = { "bootstrap" = "^5.2.0", "bootstrap-css" = "^5.2.0", "icons" = "feather" }
+provides = {}
+consumes = { "CodeMirror" = { "feature" = "hubfile", "range" = "^5.65.16" } }
+csp      = {}
+bundled  = { "antlr4" = "4.13.2 BSD-3-Clause", "uvl-parser" = "0.5.0 UNKNOWN", "webpack" = "5.112.2 MIT" }
+manifest_sha256 = "7e8f49f35c6ffc9c8bdd2c157ba2224e4553280cd878c07b4f31b4c0b80e1f13"
 
 # ── Refinement ────────────────────────────────────────────────────────────────
 # Extends hubfile's Hubfile with feature_model_id, the feature model of each
