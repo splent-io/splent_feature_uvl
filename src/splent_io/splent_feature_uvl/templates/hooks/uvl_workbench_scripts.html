@@ -62,8 +62,10 @@
 // latex_zip workbench links this feature adds to a UVL model).
 function uvlOpenModel() {
     const id = window.workbenchCurrentFileId ? window.workbenchCurrentFileId() : null;
-    const models = (window.WORKBENCH && window.WORKBENCH.models) || [];
-    return models.find(m => m.id === id) || null;
+    // hubfile 0.10.0 lists them as files, and before it as models.
+    const workbench = window.WORKBENCH || {};
+    const files = workbench.files || workbench.models || [];
+    return files.find(m => m.id === id) || null;
 }
 
 document.addEventListener('DOMContentLoaded', function () {

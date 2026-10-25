@@ -1,6 +1,6 @@
 """What a UVL model adds to hubfile's file workbench: the uvl mode and the
 UVL logo, the derived formats, the LaTeX export and the IDE link, and none
-of them on a file that is not a model."""
+of them on a file that is not a model; and a hub of models browses models."""
 
 import re
 from urllib.parse import unquote
@@ -89,6 +89,37 @@ def test_a_file_that_is_not_a_model_gets_none_of_it(
     assert "d-none" in button and "d-none" in link
     assert f'"latex": "/hubfile/to_latex/{ids["model"]}"' in body
     assert f'"latex": "/hubfile/to_latex/{ids["notes"]}"' not in body
+
+
+def test_a_hub_of_models_browses_models(test_client):
+    """hubfile's workbench and upload zone call the files of a hub whose
+    one type is the UVL model as uvlhub does, and keep the panels' state
+    where uvlhub's workbench did; a hub of any other files keeps hubfile's
+    words (hubfile.workbench.panel)."""
+    from splent_io.splent_feature_hubfile import artifacts
+
+    from splent_io.splent_feature_uvl.hooks import workbench_panel
+
+    with test_client.application.app_context():
+        panel = workbench_panel(artifacts.get_type("uvl"))
+        assert (panel["noun"], panel["nouns"]) == ("model", "models")
+        assert panel["storage"] == "uvlhub.wb"
+        assert panel["example"].endswith(".uvl")
+        assert workbench_panel(artifacts.get_type("file")) == {}
+        assert workbench_panel(None) == {}
+
+
+def test_the_workbench_of_a_model_reads_as_uvlhubs(
+    test_client, make_user, make_dataset, make_hubfile
+):
+    _dataset(test_client, make_user, make_dataset, make_hubfile)
+
+    body = test_client.get("/doi/10.1234/test1/").data.decode()
+
+    for words in ("Previous model", "Next model", "Search models", "Export model"):
+        assert words in body
+    # The state of its panels, where uvlhub kept it.
+    assert "uvlhub.wb" in body
 
 
 def test_without_an_ide_there_is_no_ide_link(

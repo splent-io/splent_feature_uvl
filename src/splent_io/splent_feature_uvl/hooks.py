@@ -4,6 +4,9 @@ What a UVL model adds to hubfile's file workbench, in the room hubfile
 leaves there for the domain features (its hooks.py), so hubfile shows any
 file and knows nothing of UVL:
 
+- hubfile.workbench.panel(kind): a hub of UVL models browses models, as
+  uvlhub does, and its workbench remembers the panels it collapsed where
+  uvlhub's did,
 - hubfile.workbench.file_view(hubfile): how a UVL model is shown, in the
   editor's uvl mode under the UVL logo,
 - hubfile.workbench.export_items and file_urls: the derived formats the hub
@@ -32,6 +35,23 @@ def _is_uvl(hubfile) -> bool:
     from splent_io.splent_feature_uvl.artifact import UVL_TYPE
 
     return hubfile is not None and type_of(hubfile) == UVL_TYPE
+
+
+def workbench_panel(kind):
+    """What hubfile's workbench and upload zone call the files of a hub
+    whose one type is the UVL model (``kind``, None when it takes several):
+    models, and the panel's state under uvlhub.wb.panel.*, the keys
+    uvlhub's workbench kept it under."""
+    from splent_io.splent_feature_uvl.artifact import UVL_TYPE
+
+    if kind is None or kind.name != UVL_TYPE:
+        return {}
+    return {
+        "noun": "model",
+        "nouns": "models",
+        "storage": "uvlhub.wb",
+        "example": "models/feature.uvl",
+    }
 
 
 def file_view(hubfile):
@@ -109,6 +129,7 @@ def form_scripts():
     return Markup('<script src="{}" nonce="{}"></script>').format(src, csp_nonce())
 
 
+register_template_hook("hubfile.workbench.panel", workbench_panel)
 register_template_hook("hubfile.workbench.file_view", file_view)
 register_template_hook("hubfile.workbench.export_items", export_items)
 register_template_hook("hubfile.workbench.file_urls", file_urls)
