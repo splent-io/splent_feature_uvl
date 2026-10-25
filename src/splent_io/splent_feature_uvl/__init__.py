@@ -35,6 +35,7 @@ def init_feature(app):
     # The IDE link of a model, for templates, as flamapy exposed it.
     app.add_template_global(FlamapyService.ide_url, name="ide_url")
     _register_facets()
+    _register_dashboard()
 
 
 def _register_facets():
@@ -64,6 +65,20 @@ def _register_facets():
         field="feature_model_id",
         hubfile_value=feature_model_of,
     )
+
+
+def _register_dashboard():
+    """The feature models in statistics' dashboard: how many, how many a
+    dataset holds, and the datasets with the most. statistics is optional,
+    and a release of it older than its slots (0.5.0) counted them itself,
+    through FeatureModelService."""
+    try:
+        slots = importlib.import_module("splent_io.splent_feature_statistics.slots")
+    except ImportError:
+        return
+    from splent_io.splent_feature_uvl import dashboard
+
+    dashboard.register(slots)
 
 
 def inject_context_vars(app):

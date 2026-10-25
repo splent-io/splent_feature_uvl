@@ -91,7 +91,7 @@ pending = { usage = "[OPTIONS]", help = "Show how many hubfiles are missing at l
 
 [tool.splent.contract.requires]
 features = ["auth", "dataset>=0.6.0", "hubfile>=0.6.0"]
-features_optional = ["explore>=0.4.0"]
+features_optional = ["explore>=0.4.0", "statistics"]
 env_vars = ["FLAMAPY_IDE_ORIGINS", "FLAMAPY_IDE_URL", "UVL_DERIVED_FORMATS", "UVL_EXTENSIONS", "UVL_IMPORT_ALLOWED_HOSTS", "UVL_IMPORT_MAX_SIZE", "UVL_IMPORT_TIMEOUT", "UVL_MAX_SIZE"]
 signals  = ["hubfile-created"]
 

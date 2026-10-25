@@ -140,6 +140,15 @@ its facets: the number of UVL models of a dataset, counted, which the
 explore page offers as a range, and the feature model of each file, which a
 hit on a file carries.
 
+## What statistics shows
+
+When the product has statistics (0.5.0 or later), uvl fills its
+dashboard's slots (`dashboard.py`): the number of feature models, also on
+the home page's card, the models per dataset, and the datasets with the
+most models. Each counts the version each dataset lineage shows, only what
+anyone may read. An older statistics counted them itself, through
+`FeatureModelService`.
+
 ## Configuration
 
 | Variable | Default | Meaning |
