@@ -133,6 +133,14 @@ it with no call from the IDE's site, and the IDE is answered as a visitor.
 Relaxing the cookie is not a setting to flip on its own: the upload takes
 the session outside CSRF, so any site could then post a model as the user.
 
+## What dataset calls the files
+
+On a hub whose one file type is the UVL model, dataset's pages call a
+dataset's files models, as uvlhub always has ("3 models", "No models in
+this dataset yet"): this feature fills dataset's `dataset.files.nouns`
+(dataset 0.12.0 or later) with the words of its workbench panel. A hub
+that takes other files too keeps dataset's "files".
+
 ## What explore narrows by
 
 When the product has explore 0.4.0 or later, this feature registers two of
