@@ -59,6 +59,13 @@ def test_statistics_shows_the_feature_models_when_the_product_has_it(
     slots = pytest.importorskip("splent_io.splent_feature_statistics.slots")
     if slots.get_kpi("feature_models") is None:
         pytest.skip("this statistics has none of the UVL layer's slots")
+    # The neutral app can import statistics without loading it, and then
+    # has no dashboard to draw.
+    if not any(
+        rule.rule == "/statistics"
+        for rule in test_client.application.url_map.iter_rules()
+    ):
+        pytest.skip("the app does not load statistics")
     with test_client.application.app_context():
         make_hubfile(make_dataset(make_user()), name="m.uvl")
 

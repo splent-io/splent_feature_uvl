@@ -10,6 +10,12 @@ STATUS_URL = "/api/v1/auth/status"
 ORCID = "0000-0002-1825-0097"
 
 
+def _serves(app, rule: str) -> bool:
+    """Whether the app has a route for RULE: the upload is dataset's API,
+    which the neutral app of uvl's release gate may not load."""
+    return any(r.rule == rule for r in app.url_map.iter_rules())
+
+
 def _product_has(feature: str) -> bool:
     """Whether the product these tests run in installs the feature."""
     names = {
@@ -50,6 +56,8 @@ def test_a_visitor_gets_a_401_with_the_ways_in(test_client):
 def test_the_ways_in_are_the_ones_the_upload_names(test_client):
     """dataset's upload answers a visitor with the same pages, so the IDE
     sends them to one place whichever of the two calls it made."""
+    if not _serves(test_client.application, "/api/v1/datasets/upload"):
+        pytest.skip("the app does not serve dataset's upload API")
     status = test_client.get(STATUS_URL).get_json()
     upload = test_client.post("/api/v1/datasets/upload").get_json()
 

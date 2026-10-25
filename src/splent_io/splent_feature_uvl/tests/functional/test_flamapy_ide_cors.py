@@ -33,6 +33,10 @@ def _call(test_client, route, origin):
 
 @pytest.mark.parametrize("route", FLAMAPY_IDE_ROUTES)
 def test_the_ide_gets_its_origin_back_with_credentials(test_client, ide_origin, route):
+    # The upload is dataset's API, which the neutral app of uvl's release
+    # gate may not load: a route it does not serve answers no 401.
+    if not any(r.rule == route for r in test_client.application.url_map.iter_rules()):
+        pytest.skip(f"the app does not serve {route}")
     response = _call(test_client, route, ide_origin)
 
     assert response.status_code == 401
