@@ -17,6 +17,10 @@ file and knows nothing of UVL:
   script of the LaTeX export,
 - hubfile.workbench.content(hubfile): the IDE address of the open model.
 
+What dataset's pages call a dataset's files (dataset.files.nouns): models,
+on a hub of UVL models, as the workbench does: "3 models" on the dataset
+page, the count of its UVL models.
+
 And on dataset's upload form (dataset.form.scripts), this feature's bundle,
 which checks the syntax of a model as it is dropped in hubfile's zone,
 before the server checks it again.
@@ -52,6 +56,16 @@ def workbench_panel(kind):
         "storage": "uvlhub.wb",
         "example": "models/feature.uvl",
     }
+
+
+def dataset_nouns():
+    """The words of workbench_panel for dataset's pages, on a hub whose one
+    type is the UVL model: {"noun": "model", "nouns": "models"}."""
+    from splent_io.splent_feature_hubfile.artifacts import artifact_types
+
+    kinds = artifact_types()
+    panel = workbench_panel(kinds[0] if len(kinds) == 1 else None)
+    return {key: panel[key] for key in ("noun", "nouns") if key in panel}
 
 
 def file_view(hubfile):
@@ -139,3 +153,4 @@ register_template_hook("hubfile.workbench.dialogs", dialogs)
 register_template_hook("hubfile.workbench.scripts", workbench_scripts)
 register_template_hook("hubfile.workbench.content", workbench_content)
 register_template_hook("dataset.form.scripts", form_scripts)
+register_template_hook("dataset.files.nouns", dataset_nouns)
