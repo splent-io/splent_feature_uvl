@@ -11,7 +11,7 @@
                 <div class="d-grid gap-2">
                     <button type="button" class="btn btn-outline-primary text-start p-3 latex-export-option" id="latexExportViewOption">
                         <div class="d-flex align-items-start gap-3">
-                            <i data-feather="eye" class="text-primary mt-1" aria-hidden="true"></i>
+                            {{ icon('eye', size=24, class_='text-primary mt-1') }}
                             <div class="flex-grow-1">
                                 <h6 class="fw-bold mb-1">View & Copy</h6>
                                 <p class="text-muted small mb-0">See the .tex file in your browser and copy it to paste anywhere</p>
@@ -20,7 +20,7 @@
                     </button>
                     <button type="button" class="btn btn-outline-primary text-start p-3 latex-export-option" id="latexExportDownloadOption">
                         <div class="d-flex align-items-start gap-3">
-                            <i data-feather="download" class="text-primary mt-1" aria-hidden="true"></i>
+                            {{ icon('download', size=24, class_='text-primary mt-1') }}
                             <div class="flex-grow-1">
                                 <h6 class="fw-bold mb-1">Download ZIP</h6>
                                 <p class="text-muted small mb-0">.tex file + uvlhighlight package & documentation</p>
@@ -49,7 +49,7 @@
                     <pre id="latexCodeBlock" class="bg-light p-3 rounded workbench-code-block"><code></code></pre>
                     <button type="button" class="btn btn-sm btn-light position-absolute top-0 end-0 m-2" id="latexCopyButton"
                             data-bs-toggle="tooltip" title="Copy to clipboard" aria-label="Copy to clipboard">
-                        <i data-feather="copy" aria-hidden="true"></i>
+                        {{ icon('copy', size=24) }}
                     </button>
                 </div>
             </div>
