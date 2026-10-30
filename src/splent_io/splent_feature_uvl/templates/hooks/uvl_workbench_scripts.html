@@ -2,7 +2,7 @@
    the uvl mode of the workbench's CodeMirror, its colours, and the script
    of the LaTeX export. hubfile draws this after CodeMirror and before its
    own script, so the mode is there when the editor opens a model. #}
-<style>
+<style nonce="{{ csp_nonce() }}">
     .cm-uvl-keyword { color: #1d4ed8; font-weight: 600; }
     .cm-uvl-type    { color: #7c3aed; font-weight: 600; }
     .cm-uvl-atom    { color: #0f766e; }
