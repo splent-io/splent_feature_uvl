@@ -1,0 +1,14 @@
+Flamapy IDE logo
+
+flamapy_ide.svg is the logo of the Flamapy IDE, the editor that opens a UVL
+model from the workbench's "Open with" button:
+
+  https://ide.flamapy.org/
+  https://www.flamapy.org/
+
+It is the mark of the Flamapy authors, and the workbench shows it to name
+their tool, not as a drawing of this feature. The file carries no licence of
+its own; flamapy is distributed under GPL-3.0-or-later, as this feature is.
+
+It is the file uvlhub has served from app/static/media/logos/flamapy_ide.svg,
+unchanged.

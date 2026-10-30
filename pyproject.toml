@@ -36,6 +36,7 @@ exclude = ["*.tests", "*.tests.*"]
 "splent_io.splent_feature_uvl" = [
     "uvl_examples/*.uvl",
     "assets/vendor/uvlhighlight/*",
+    "assets/vendor/flamapy/*",
     "assets/vendor/**/LICENSE*",
     "assets/vendor/**/*.LICENSE*",
     "assets/vendor/**/NOTICE*",

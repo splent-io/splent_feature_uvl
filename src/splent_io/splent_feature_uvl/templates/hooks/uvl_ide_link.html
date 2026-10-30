@@ -7,6 +7,6 @@
    class="btn btn-sm btn-light d-inline-flex align-items-center{% if not url %} d-none{% endif %}"
    data-bs-toggle="tooltip" title="Open in Flamapy IDE">
     <span class="me-2 small">Open with</span>
-    <img src="{{ url_for('static', filename='media/logos/flamapy_ide.svg') }}"
-         alt="Flamapy IDE" style="height: 14px; width: auto;" />
+    <img src="{{ url_for('uvl.assets', subfolder='vendor', filename='flamapy/flamapy_ide.svg') }}"
+         alt="Flamapy IDE" class="workbench-brand-logo" height="14" />
 </a>
