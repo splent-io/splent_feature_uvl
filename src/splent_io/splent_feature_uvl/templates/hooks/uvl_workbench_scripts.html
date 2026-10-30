@@ -10,6 +10,26 @@
     .cm-uvl-comment { color: #6b7280; font-style: italic; }
     .cm-uvl-number  { color: #c2410c; }
     .cm-uvl-op      { color: #334155; }
+    /* The same roles in the dark mode (data-bs-theme), lighter, so they
+       read on the editor's dark background. */
+    [data-bs-theme="dark"] .cm-uvl-keyword { color: #93c5fd; }
+    [data-bs-theme="dark"] .cm-uvl-type    { color: #c4b5fd; }
+    [data-bs-theme="dark"] .cm-uvl-atom    { color: #5eead4; }
+    [data-bs-theme="dark"] .cm-uvl-string  { color: #fca5a5; }
+    [data-bs-theme="dark"] .cm-uvl-comment { color: #9ca3af; }
+    [data-bs-theme="dark"] .cm-uvl-number  { color: #fdba74; }
+    [data-bs-theme="dark"] .cm-uvl-op      { color: #cbd5e1; }
+
+    /* A tool's logo, drawn for a light page: on the dark mode it sits on a
+       light chip, so its dark letters still read. */
+    .workbench-brand-logo { height: 14px; width: auto; }
+    [data-bs-theme="dark"] .workbench-brand-logo,
+    [data-bs-theme="dark"] .panel-header-logo {
+        background: #fff;
+        border-radius: .25rem;
+        padding: 1px 4px;
+        box-sizing: content-box;
+    }
 
     /* LaTeX export option buttons — btn-outline-primary flips to a solid blue
        background on hover/focus/active, but the heading, muted description and
