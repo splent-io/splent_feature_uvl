@@ -95,7 +95,7 @@ def test_a_refused_import_says_why_on_the_upload_form(
     )
 
     assert response.status_code == 400
-    assert "can only be imported from" in response.data.decode()
+    assert "can only be fetched from" in response.data.decode()
 
 
 def test_the_import_asks_to_sign_in_first(test_client):
