@@ -73,21 +73,18 @@ class FeatureModelService(BaseService):
         dataset.feature_models.remove(feature_model)
         dataset.feature_model_count = max((dataset.feature_model_count or 0) - 1, 0)
 
-    def create_from_uvl_files(
-        self, dataset, base_dir: str = None
-    ) -> list[FeatureModel]:
+    def create_from_uvl_files(self, dataset, base_dir: str) -> list[FeatureModel]:
         """Store every UVL model under ``base_dir`` as a file of ``dataset``,
         each one with its feature model, keeping the folders it is in.
 
-        When ``base_dir`` is omitted the UVL files are taken from the owning
-        user's temp folder. The files go to the storage (hubfile's, by key)
+        The files go to the storage (hubfile's, by key)
         and leave ``base_dir`` once the batch, a single unit of work, commits.
         The files are taken as they are: the checks of their type are the
         upload's (hubfile's uploads).
         """
         from splent_io.splent_feature_hubfile import artifacts
 
-        source_dir = base_dir or dataset.user.temp_folder()
+        source_dir = base_dir
         kind = artifacts.get_type(UVL_TYPE)
 
         created_models = []
