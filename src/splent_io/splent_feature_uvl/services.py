@@ -180,7 +180,9 @@ class FlamapyService:
         )
 
     def _scoped_hubfiles(self, dataset_id):
-        """The UVL models, of one dataset or of all of them."""
+        """The UVL models, of one dataset or of all of them, smallest first:
+        a few huge models take each the whole UVL_TRANSFORM_TIMEOUT, and the
+        thousands of small ones get their formats before them."""
         from splent_io.splent_feature_hubfile.artifacts import type_of
         from splent_io.splent_feature_hubfile.models import Hubfile
 
@@ -189,7 +191,7 @@ class FlamapyService:
             query = query.filter(Hubfile.dataset_id == dataset_id)
         return [
             hubfile
-            for hubfile in query.order_by(Hubfile.id).all()
+            for hubfile in query.order_by(Hubfile.size, Hubfile.id).all()
             if type_of(hubfile) == UVL_TYPE
         ]
 
