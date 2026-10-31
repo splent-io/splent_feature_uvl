@@ -92,3 +92,8 @@ def register_uvl_type(config=None) -> None:
     downloads.register_format_label("uvl", "UVL")
     for fmt, label in formats.LABELS.items():
         downloads.register_format_label(fmt, label)
+    # dataset 0.16.0 and later: a line under each name in the download menus.
+    describe = getattr(downloads, "register_format_description", None)
+    if describe is not None:
+        for fmt, text in formats.DESCRIPTIONS.items():
+            describe(fmt, text)

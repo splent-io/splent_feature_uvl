@@ -37,6 +37,14 @@ DERIVED_FORMATS = {
 #: How the workbench's export menu names each one.
 LABELS = {"glencoe": "Glencoe", "dimacs": "DIMACS", "splot": "SPLOT"}
 
+#: What the download menus say of each format, under its name.
+DESCRIPTIONS = {
+    "uvl": "The models as they were uploaded",
+    "glencoe": "Converted from the UVL, for the Glencoe online editor",
+    "dimacs": "Converted from the UVL to CNF, for SAT solvers",
+    "splot": "Converted from the UVL, for SPLOT and FeatureIDE",
+}
+
 
 def enabled(config=None) -> list[str]:
     """The formats UVL_DERIVED_FORMATS keeps, in uvlhub's order: all of them

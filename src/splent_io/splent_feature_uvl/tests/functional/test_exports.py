@@ -61,3 +61,19 @@ def test_the_workbench_offers_the_formats_and_the_ide(
     assert f'"splot": "/flamapy/to_splot/{file_id}"' in body
     assert 'id="workbench-ide-link"' in body and 'data-workbench-href="ide_url"' in body
     assert content["ide_url"].startswith("https://ide.flamapy.org/?import=")
+
+
+def test_the_download_menus_say_what_each_format_is(test_client):
+    # UXA-30: a line under each format's name, that it is a conversion of
+    # the UVL and what for.
+    from splent_io.splent_feature_dataset import downloads
+
+    with test_client.application.app_context():
+        described = {
+            name: downloads.format_description(name)
+            for name in ("uvl", "glencoe", "dimacs", "splot")
+        }
+
+    assert described["uvl"] == "The models as they were uploaded"
+    for name in ("glencoe", "dimacs", "splot"):
+        assert described[name].startswith("Converted from the UVL")
