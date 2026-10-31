@@ -39,31 +39,30 @@ def init_feature(app):
 
 
 def _register_facets():
-    """What explore's page can narrow by: the number of UVL models of a
-    dataset, and the feature model of each file. explore is optional, and
-    a release of it older than its facet registry leaves them out."""
-    try:
-        explore = importlib.import_module("splent_io.splent_feature_explore.facets")
-    except ImportError:
-        return
-    from splent_io.splent_feature_uvl.facets import (
-        feature_model_of,
-        models_in,
+    """What the search narrows by and carries (the framework's search
+    registry, which explore and the search feature read): the number of UVL
+    models of a dataset, and the feature model of each file."""
+    from splent_framework.search import (
+        RANGE,
+        integer,
+        register_search_facet,
+        register_search_field,
     )
 
-    register_facet = explore.register_facet
-    register_facet(
+    from splent_io.splent_feature_uvl.facets import feature_model_of, models_in
+
+    register_search_field("dataset", "number_of_models", integer(), value=models_in)
+    register_search_field(
+        "hubfile", "feature_model_id", integer(), value=feature_model_of
+    )
+    register_search_facet(
         "models",
         _l("Number of models"),
         field="number_of_models",
-        dataset_value=models_in,
-        order=20,
-    )
-    register_facet(
-        "feature_model",
-        None,
-        field="feature_model_id",
-        hubfile_value=feature_model_of,
+        kind=RANGE,
+        sources=("dataset",),
+        group=_l("Models"),
+        order=120,
     )
 
 
