@@ -5,7 +5,7 @@ model it holds. The GET only names the model and asks to confirm, and the
 POST of that confirmation, with the form's CSRF token, fetches it: a page
 that sends a signed-in user there makes the hub fetch nothing.
 
-The fetch is the safe one (safe_fetch.py): only the hosts in
+The fetch is the safe one (splent_framework.fetch): only the hosts in
 UVL_IMPORT_ALLOWED_HOSTS, never an address that is not public, no redirect,
 at most UVL_IMPORT_MAX_SIZE and within UVL_IMPORT_TIMEOUT seconds. The model
 is staged in an upload of its own (hubfile's uploads), checked as every file
@@ -17,11 +17,11 @@ import uuid
 from urllib import parse as urllib_parse
 
 from flask import current_app
+from splent_framework import fetch as safe_fetch
 from splent_framework.db import db
 from splent_framework.services.service_locator import service_proxy
 from werkzeug.utils import secure_filename
 
-from splent_io.splent_feature_uvl import safe_fetch
 from splent_io.splent_feature_uvl.artifact import is_uvl
 from splent_io.splent_feature_uvl.config import (
     DEFAULT_IMPORT_MAX_SIZE,

@@ -129,7 +129,7 @@ def test_dataset_counts_the_models_of_a_hub_of_models(
     body = test_client.get("/doi/10.1234/test1/").data.decode()
 
     if "dataset_files_nouns" in test_client.application.jinja_env.globals:
-        assert "<span>1 model</span>" in body
+        assert "<li>1 model</li>" in body
 
 
 def test_the_workbench_of_a_model_reads_as_uvlhubs(
@@ -139,10 +139,10 @@ def test_the_workbench_of_a_model_reads_as_uvlhubs(
 
     body = test_client.get("/doi/10.1234/test1/").data.decode()
 
-    for words in ("Previous model", "Next model", "Search models", "Export model"):
+    for words in ("Models</h2>", "Go to model", "Open a model", "No models match."):
         assert words in body
-    # The state of its panels, where uvlhub kept it.
-    assert "uvlhub.wb" in body
+    # The view it chose, where uvlhub kept the state of its panels.
+    assert '"panelStorage": "uvlhub.wb"' in body
 
 
 def test_without_an_ide_there_is_no_ide_link(

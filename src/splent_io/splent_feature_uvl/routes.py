@@ -183,7 +183,9 @@ def _readable_model(file_id):
     hubfile = hubfile_service.get_or_404(file_id)
     dataset_access.readable_or_404(hubfile.dataset)
     try:
-        return hubfile, StorageService().read_text(hubfile)
+        # The repaired copy when the model has one: LaTeX is made from a
+        # model today's parser reads.
+        return hubfile, StorageService().read_readable_text(hubfile)[0]
     except Exception as e:
         current_app.logger.error(f"Error reading UVL file {file_id}: {e}")
         return hubfile, None

@@ -74,7 +74,7 @@ pending = { usage = "[OPTIONS]", help = "Show how many hubfiles are missing at l
 [tool.splent.contract.requires]
 features = ["auth", "dataset>=0.6.0", "hubfile>=0.6.0"]
 features_optional = ["explore>=0.4.0", "statistics"]
-env_vars = ["FLAMAPY_IDE_ORIGINS", "FLAMAPY_IDE_URL", "UVL_DERIVED_FORMATS", "UVL_EXTENSIONS", "UVL_IMPORT_ALLOWED_HOSTS", "UVL_IMPORT_MAX_SIZE", "UVL_IMPORT_TIMEOUT", "UVL_MAX_SIZE"]
+env_vars = ["FLAMAPY_IDE_ORIGINS", "FLAMAPY_IDE_URL", "UVL_DERIVED_FORMATS", "UVL_EXTENSIONS", "UVL_IMPORT_ALLOWED_HOSTS", "UVL_IMPORT_MAX_SIZE", "UVL_IMPORT_TIMEOUT", "UVL_MAX_SIZE", "UVL_TRANSFORM_MEMORY_MB", "UVL_TRANSFORM_TIMEOUT"]
 signals  = ["hubfile-created"]
 
 [tool.splent.contract.extensible]
@@ -125,6 +125,8 @@ UVL_IMPORT_ALLOWED_HOSTS = ["ide.flamapy.org", "raw.githubusercontent.com"]
 # dataset 0.5), and the seconds its fetch may take in all.
 UVL_IMPORT_MAX_SIZE = "10M"
 UVL_IMPORT_TIMEOUT = 15
+UVL_TRANSFORM_TIMEOUT = 300
+UVL_TRANSFORM_MEMORY_MB = 1536
 
 [tool.splent.config_schema]
 FLAMAPY_IDE_ORIGINS = { type = "list", pattern = "https?://[A-Za-z0-9.-]+(:[0-9]+)?/?", bind = "derivation", help = "Sites of flamapyIDE that reach the hub with the user's session. Exact origins, never a pattern." }
@@ -135,3 +137,5 @@ UVL_DERIVED_FORMATS = { type = "list", choices = ["glencoe", "dimacs", "splot"],
 UVL_IMPORT_ALLOWED_HOSTS = { type = "list", pattern = "[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*\\.?", bind = "derivation", help = "Host names a model may be imported from by URL, each by its exact name." }
 UVL_IMPORT_MAX_SIZE = { type = "size", bind = "derivation", help = "Most an imported model may have, as 10M or a number of bytes. 0 keeps the default: an import always has a cap." }
 UVL_IMPORT_TIMEOUT = { type = "int", min = 1, max = 300, bind = "derivation", help = "Seconds the fetch of an imported model may take in all." }
+UVL_TRANSFORM_TIMEOUT = { type = "int", min = 10, bind = "deploy", help = "Seconds the derived formats of one model may take before they are left unmade." }
+UVL_TRANSFORM_MEMORY_MB = { type = "int", min = 128, bind = "deploy", help = "Megabytes making the derived formats of one model may use before they are left unmade." }

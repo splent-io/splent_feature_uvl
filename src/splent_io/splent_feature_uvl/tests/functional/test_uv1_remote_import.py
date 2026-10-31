@@ -7,7 +7,7 @@ size limit. dataset 0.3 patched the fetch (allowed hosts, public addresses,
 no redirects, a size limit) and left a strict xfail for the rest: a GET
 fetched all the same. Here the GET only names the model and asks to
 confirm, and the POST of that confirmation, with the form's CSRF token,
-fetches it through the safe fetch (safe_fetch.py, its own tests).
+fetches it through the safe fetch (splent_framework.fetch, its own tests).
 
 The model is staged in an upload of its own (hubfile's), checked as every
 file that comes in is, and the upload form opens with it.
@@ -19,7 +19,9 @@ from unittest.mock import patch
 
 import pytest
 
-from splent_io.splent_feature_uvl import remote_import, routes, safe_fetch
+from splent_framework import fetch as safe_fetch
+
+from splent_io.splent_feature_uvl import remote_import, routes
 from splent_io.splent_feature_uvl.remote_import import RemoteImportError
 
 RAW = "https://raw.githubusercontent.com/acme/models/main/model.uvl"

@@ -42,3 +42,7 @@ msgstr "Datasets con más modelos de features"
 msgid "Models"
 msgstr "Modelos"
 
+#: src/splent_io/splent_feature_uvl/templates/hooks/uvl_latex_button.html:5
+msgid "Export to LaTeX"
+msgstr "Exportar a LaTeX"
+
