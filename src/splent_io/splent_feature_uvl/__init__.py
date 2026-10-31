@@ -61,7 +61,7 @@ def _register_facets():
         field="number_of_models",
         kind=RANGE,
         sources=("dataset",),
-        group=_l("Models"),
+        group=_l("Size and structure"),
         order=120,
     )
 
