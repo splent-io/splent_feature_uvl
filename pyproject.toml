@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_uvl"
-version = "0.5.0"
+version = "0.6.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "GPL-3.0-or-later"
@@ -64,7 +64,7 @@ commands   = ["generate", "pending"]
 hooks      = ["dataset.files.nouns", "dataset.form.scripts", "hubfile.workbench.actions", "hubfile.workbench.content", "hubfile.workbench.dialogs", "hubfile.workbench.export_items", "hubfile.workbench.file_urls", "hubfile.workbench.file_view", "hubfile.workbench.panel", "hubfile.workbench.scripts"]
 services   = ["FeatureModelService", "FlamapyService"]
 signals    = []
-translations = []
+translations = ["es"]
 docker     = []
 
 [tool.splent.contract.provides.commands_help]
@@ -92,7 +92,7 @@ provides = {}
 consumes = { "CodeMirror" = { "feature" = "hubfile", "range" = "^5.65.16" } }
 csp      = {}
 bundled  = { "antlr4" = "4.13.2 BSD-3-Clause", "uvl-parser" = "0.5.0 UNKNOWN", "webpack" = "5.112.2 MIT" }
-manifest_sha256 = "7e8f49f35c6ffc9c8bdd2c157ba2224e4553280cd878c07b4f31b4c0b80e1f13"
+manifest_sha256 = "757630ca7605f3423148fb8b25c8698dc13fc3a30599798fcff2d8e46cdf5049"
 
 [tool.splent.refinement]
 refines = "splent_feature_hubfile"
