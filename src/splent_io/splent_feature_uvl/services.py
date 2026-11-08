@@ -4,7 +4,7 @@ from typing import Any
 
 from antlr4 import CommonTokenStream, FileStream
 from antlr4.error.ErrorListener import ErrorListener
-from flamapy.interfaces.python.flamapy_feature_model import FLAMAFeatureModel
+from flamapy.core.discover import DiscoverMetamodels
 from flamapy.metamodels.bdd_metamodel.operations import BDDMetrics
 from flamapy.metamodels.bdd_metamodel.transformations import FmToBDD  # noqa
 from flamapy.metamodels.fm_metamodel.models import FeatureModel as FlamaModel
@@ -283,7 +283,7 @@ class FlamapyService:
                 return {"errors": error_listener.errors}, 400
 
             try:
-                FLAMAFeatureModel(filepath)
+                DiscoverMetamodels().use_transformation_t2m(filepath, "fm")
                 return {"message": "Valid Model"}, 200
             except Exception as fe:
                 logger.warning(f"[UVL Parser] FLAMA failed but will be ignored: {fe}")

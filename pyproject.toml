@@ -11,18 +11,19 @@ license = "GPL-3.0-or-later"
 license-files = ["COPYING"]
 
 dependencies = [
-    "flamapy==2.5.0",
     "flamapy-fw==2.5.0",
     "flamapy-fm==2.5.0",
     "flamapy-sat==2.5.0",
     "flamapy-bdd==2.5.0",
     "uvlparser==2.5.0",
     "antlr4-python3-runtime==4.13.1",
-    "python-sat==0.1.8.dev17",
     "dd==0.6.0",
     "flask-cors==6.0.2",
     "splent_framework>=1.30.0",
 ]
+
+[tool.uv]
+override-dependencies = ["python-sat>=1.8.dev19"]
 
 [tool.setuptools]
 package-dir = { "" = "src" }
