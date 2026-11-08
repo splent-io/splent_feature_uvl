@@ -1,0 +1,47 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-31 15:34+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_uvl/__init__.py:60
+msgid "Number of models"
+msgstr ""
+
+#: src/splent_io/splent_feature_uvl/__init__.py:64
+msgid "Size and structure"
+msgstr ""
+
+#: src/splent_io/splent_feature_uvl/dashboard.py:54
+msgid "Feature models"
+msgstr ""
+
+#: src/splent_io/splent_feature_uvl/dashboard.py:62
+msgid "Models per dataset"
+msgstr ""
+
+#: src/splent_io/splent_feature_uvl/dashboard.py:69
+msgid "Datasets with most feature models"
+msgstr ""
+
+#: src/splent_io/splent_feature_uvl/dashboard.py:71
+msgid "Models"
+msgstr ""
+
+#: src/splent_io/splent_feature_uvl/templates/hooks/uvl_latex_button.html:5
+msgid "Export to LaTeX"
+msgstr ""
+
