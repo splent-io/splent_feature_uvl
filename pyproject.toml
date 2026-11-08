@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_uvl"
-version = "0.6.0"
+version = "0.6.1"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "GPL-3.0-or-later"
@@ -93,7 +93,7 @@ provides = {}
 consumes = { "CodeMirror" = { "feature" = "hubfile", "range" = "^5.65.16" } }
 csp      = {}
 bundled  = { "antlr4" = "4.13.2 BSD-3-Clause", "uvl-parser" = "0.5.0 UNKNOWN", "webpack" = "5.112.2 MIT" }
-manifest_sha256 = "757630ca7605f3423148fb8b25c8698dc13fc3a30599798fcff2d8e46cdf5049"
+manifest_sha256 = "828a703a73807c6133b224e62fe7601e56661576cfcf6bc4e93db8b40593bb99"
 
 [tool.splent.refinement]
 refines = "splent_feature_hubfile"
