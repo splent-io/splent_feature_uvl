@@ -237,3 +237,32 @@ def test_the_hub_makes_only_the_formats_it_keeps(
     assert _derived(hubfile, "splot")
     assert not _derived(hubfile, "glencoe")
     assert missing_derived_formats(hubfile) == []
+
+
+PRICED_UVL = """features
+    R
+        mandatory
+            A {Price 5}
+        optional
+            B {Price 4}
+constraints
+    A.Price + B.Price < 6
+"""
+
+
+def test_a_format_that_cannot_be_made_takes_the_old_one_away(
+    clean_database, storage, make_user, make_dataset, make_hubfile
+):
+    """The DIMACS and SPLOT files of a model above the Boolean level would
+    describe it without those constraints: one made before is not served."""
+    with patch("splent_io.splent_feature_hubfile.tasks.run_task"):
+        hubfile = make_hubfile(
+            make_dataset(make_user()), name="priced.uvl", content=PRICED_UVL
+        )
+    _write_formats(hubfile, ["dimacs", "splot"])
+
+    transform_hubfile(hubfile.id)
+
+    assert not _derived(hubfile, "dimacs")
+    assert not _derived(hubfile, "splot")
+    assert set(missing_derived_formats(hubfile)) == {"glencoe", "dimacs", "splot"}

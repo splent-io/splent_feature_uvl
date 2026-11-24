@@ -29,3 +29,32 @@ def test_a_model_that_cannot_be_read_is_reported_for_every_format(tmp_path):
 
     assert set(outcome) == {"glencoe", "splot"}
     assert all("could not be read" in error for error in outcome.values())
+
+
+# R with A {Price 5} mandatory and B {Price 4} optional: one configuration
+# (R, A), since 5 + 4 is not below 6. Without its constraint, two.
+PRICED = (
+    "features\n    R\n        mandatory\n            A {Price 5}\n"
+    "        optional\n            B {Price 4}\n"
+    "constraints\n    A.Price + B.Price < 6\n"
+)
+
+
+def test_a_model_above_the_boolean_level_gets_no_boolean_formats(tmp_path):
+    source = tmp_path / "priced.uvl"
+    source.write_text(PRICED)
+
+    outcome = tasks.write_formats(str(source), str(tmp_path), ["dimacs", "splot"])
+
+    for fmt in ("dimacs", "splot"):
+        assert "above the Boolean level" in outcome[fmt]
+        assert not (tmp_path / fmt).exists()
+
+
+def test_logical_constraints_keep_the_boolean_formats(tmp_path):
+    source = tmp_path / "pizza.uvl"
+    source.write_text(PIZZA + "constraints\n    Cheese => Dough\n    !Cheese | Dough\n")
+
+    outcome = tasks.write_formats(str(source), str(tmp_path), ["dimacs", "splot"])
+
+    assert outcome == {"dimacs": None, "splot": None}

@@ -24,9 +24,9 @@ splent feature:add splent_feature_uvl
 ```
 
 It requires auth, dataset 0.6.0 or later (its registries of formats and
-download names, and the import page it no longer serves) and hubfile 0.6.0
-or later (the slots of its workbench), and uses explore 0.4.0 or later when
-the product has it.
+download names, and the import page it no longer serves) and hubfile 0.14.0
+or later (the slots of its workbench, and `discard_derived`), and uses
+explore 0.4.0 or later when the product has it.
 
 ## The UVL model, a file type of the hub
 
@@ -53,6 +53,13 @@ hubfile keeps a registry of the file types a hub takes (its
   uvlhub did (`glencoe/<folder>/model.json`), and `/flamapy/to_glencoe`,
   `/flamapy/to_cnf` and `/flamapy/to_splot` hand them over to whoever may
   read the dataset.
+- DIMACS and SPLOT hold the Boolean part of a model only, and flamapy
+  writes them leaving out, without a word, the arithmetic, aggregate and
+  string constraints (flamapy/flamapy#5). They are not made for a model
+  with any such constraint, and the log says why, as Glencoe is not when
+  its writer refuses the model. A format that cannot be made takes away
+  the file an earlier making left, so after upgrading from 0.6 `splent
+  feature:uvl generate --force` takes away those of such models.
 
 `is_uvl(name)` answers, for every place that asks, whether a file is a UVL
 model.
