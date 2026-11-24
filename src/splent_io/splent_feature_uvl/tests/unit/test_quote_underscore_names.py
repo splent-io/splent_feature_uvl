@@ -26,6 +26,6 @@ def test_a_name_is_quoted_before_its_attribute():
 
 
 def test_strings_comments_and_quoted_names_are_left_alone():
-    text = "    A {doc '_x y'} // _comment\n" '    /* _block */ "_B"\n' "    A_b\n"
+    text = "    A {doc '_x y'} // _comment\n    /* _block */ \"_B\"\n    A_b\n"
 
     assert quote_underscore_names(text) == (text, 0)
