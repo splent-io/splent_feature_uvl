@@ -207,6 +207,25 @@ class FlamapyService:
                 pending += 1
         return {"pending": pending, "missing_source": missing_source}
 
+    def check_stored_models(self, dataset_id: int | None = None) -> dict:
+        """Run the check of a model that comes in (validate_on_ingest) on the
+        UVL models already stored, of one dataset or of all of them. A model
+        stored before that check read lexer errors may not parse: a feature
+        named ``_A`` was read as ``A``. Reads the copy analyses read (the
+        repaired one when there is one) and changes nothing."""
+        storage = StorageService()
+        summary = {"total": 0, "invalid": [], "missing_source": []}
+        for hubfile in self._scoped_hubfiles(dataset_id):
+            summary["total"] += 1
+            if not storage.exists(hubfile):
+                summary["missing_source"].append(hubfile.id)
+                continue
+            with storage.readable_file(hubfile) as source:
+                errors = self.validate_on_ingest(source, hubfile.name)
+            if errors:
+                summary["invalid"].append((hubfile.id, hubfile.dataset_id, errors))
+        return summary
+
     def enqueue_missing_format_transforms(
         self, dataset_id: int | None = None, force: bool = False, timeout: int = 120
     ) -> dict:

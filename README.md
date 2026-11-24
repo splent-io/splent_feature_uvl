@@ -60,7 +60,13 @@ model.
 ```bash
 splent feature:uvl generate [--force] [--dataset ID]   # the missing formats
 splent feature:uvl pending [--dataset ID]              # how many are missing
+splent feature:uvl check [--dataset ID]                # stored models the check refuses
 ```
+
+`check` runs the check of a model that comes in on the models already
+stored, as analyses read them (the repaired copy when there is one), and
+changes nothing. A model stored before the check read the lexer's errors
+(before 0.7.0) may not parse: flamapy read a feature named `_A` as `A`.
 
 ### The feature model
 

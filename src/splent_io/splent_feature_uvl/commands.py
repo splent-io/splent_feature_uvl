@@ -5,6 +5,7 @@ Exposed under the ``feature:uvl`` group::
 
     splent feature:uvl generate [--force] [--dataset ID]
     splent feature:uvl pending [--dataset ID]
+    splent feature:uvl check [--dataset ID]
 
 The transformations run in this process, one after the other: a background
 thread would die with the command.
@@ -118,4 +119,52 @@ def pending(dataset_id):
         )
 
 
-cli_commands = [generate, pending]
+@click.command("check")
+@click.option(
+    "--dataset",
+    "dataset_id",
+    type=int,
+    default=None,
+    help="Only check the hubfiles of this dataset id.",
+)
+def check(dataset_id):
+    """Run the upload check on the UVL models already stored and list those that fail it."""
+    scope = f"dataset {dataset_id}" if dataset_id is not None else "all datasets"
+    summary = flamapy_service.check_stored_models(dataset_id=dataset_id)
+
+    if summary["total"] == 0:
+        click.echo(click.style("No hubfiles found for the given scope.", fg="yellow"))
+        return
+
+    click.echo(
+        click.style(f"🔎 Checked {summary['total']} hubfiles ({scope}).", fg="cyan")
+    )
+    for hubfile_id, hubfile_dataset_id, errors in summary["invalid"]:
+        click.echo(
+            click.style(
+                f"❌ Hubfile {hubfile_id} (dataset {hubfile_dataset_id}): {errors[0]}",
+                fg="red",
+            )
+        )
+    for hubfile_id in summary["missing_source"]:
+        click.echo(
+            click.style(
+                f"⚠️  Hubfile {hubfile_id} skipped — no UVL file on disk.", fg="yellow"
+            )
+        )
+
+    click.echo("")
+    if summary["invalid"]:
+        click.echo(
+            click.style(
+                f"{len(summary['invalid'])} stored models fail the upload check.",
+                fg="red",
+            )
+        )
+    else:
+        click.echo(
+            click.style("✅ Every stored model passes the upload check.", fg="green")
+        )
+
+
+cli_commands = [generate, pending, check]

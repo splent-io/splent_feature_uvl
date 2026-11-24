@@ -61,7 +61,7 @@ archetype = "full"
 routes     = ["/api/v1/auth/status", "/dataset/import", "/dataset/import/", "/flamapy/to_cnf/<int:file_id>", "/flamapy/to_glencoe/<int:file_id>", "/flamapy/to_splot/<int:file_id>", "/flamapy/valid/<int:file_id>", "/hubfile/to_latex/<int:file_id>", "/hubfile/to_latex_zip/<int:file_id>"]
 blueprints = ["uvl_bp"]
 models     = ["FeatureModel"]
-commands   = ["generate", "pending"]
+commands   = ["generate", "pending", "check"]
 hooks      = ["dataset.files.nouns", "dataset.form.scripts", "hubfile.workbench.actions", "hubfile.workbench.content", "hubfile.workbench.dialogs", "hubfile.workbench.export_items", "hubfile.workbench.file_urls", "hubfile.workbench.file_view", "hubfile.workbench.panel", "hubfile.workbench.scripts"]
 services   = ["FeatureModelService", "FlamapyService"]
 signals    = []
@@ -71,6 +71,7 @@ docker     = []
 [tool.splent.contract.provides.commands_help]
 generate = { usage = "[OPTIONS]", help = "Generate the missing download formats (Glencoe, DIMACS, SPLOT) of the UVL models." }
 pending = { usage = "[OPTIONS]", help = "Show how many hubfiles are missing at least one download format." }
+check = { usage = "[OPTIONS]", help = "Run the upload check on the UVL models already stored and list those that fail it." }
 
 [tool.splent.contract.requires]
 features = ["auth", "dataset>=0.6.0", "hubfile>=0.6.0"]
