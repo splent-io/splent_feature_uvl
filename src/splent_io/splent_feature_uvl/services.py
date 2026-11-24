@@ -1,5 +1,7 @@
 import logging
 import os
+import re
+import tempfile
 from typing import Any
 
 from antlr4 import CommonTokenStream, FileStream
@@ -27,6 +29,30 @@ from splent_io.splent_feature_uvl.repositories import FeatureModelRepository
 logger = logging.getLogger(__name__)
 
 TRANSFORM_TASK = "splent_io.splent_feature_uvl.tasks.transform_hubfile"
+
+# A name the UVL lexer cannot read: one that starts with an underscore,
+# outside a quoted name, a string or a comment (the alternatives before it,
+# kept as they are). flamapy's reader dropped the underscore
+# (flamapy/fm_metamodel#112), so the models stored before the check read the
+# lexer's errors may hold such names; quoted, they are UVL.
+_UNDERSCORE_NAME = re.compile(
+    r'"[^"\n]*"|\'[^\'\n]*\'|//[^\n]*|/\*.*?\*/|(?<![\w."])(_\w*)', re.S
+)
+
+
+def quote_underscore_names(text: str) -> tuple[str, int]:
+    """``text`` with every name that starts with an underscore quoted
+    (``_A`` becomes ``"_A"``), and how many it quoted."""
+    quoted = 0
+
+    def quote(match):
+        nonlocal quoted
+        if match.group(1) is None:
+            return match.group(0)
+        quoted += 1
+        return f'"{match.group(1)}"'
+
+    return _UNDERSCORE_NAME.sub(quote, text), quoted
 
 
 class FeatureModelService(BaseService):
@@ -224,6 +250,62 @@ class FlamapyService:
                 errors = self.validate_on_ingest(source, hubfile.name)
             if errors:
                 summary["invalid"].append((hubfile.id, hubfile.dataset_id, errors))
+        return summary
+
+    def repair_stored_models(
+        self, dataset_id: int | None = None, dry_run: bool = False, timeout: int = 120
+    ) -> dict:
+        """Repair the stored UVL models the upload check refuses for names
+        that start with an underscore. Each is kept, with those names quoted,
+        as the model's readable copy (hubfile's READABLE), which analyses,
+        the code view and the formats read, and its download formats are
+        made again from it: the ones there were made from the model flamapy
+        misread. What was published stays as it was.
+
+        A model the quoting does not make valid is left untouched and
+        listed, for a curator. With ``dry_run`` nothing changes."""
+        storage = StorageService()
+        summary = {
+            "total": 0,
+            "valid": 0,
+            "repaired": [],
+            "unrepaired": [],
+            "missing_source": [],
+            "failed": [],
+        }
+        for hubfile in self._scoped_hubfiles(dataset_id):
+            summary["total"] += 1
+            if not storage.exists(hubfile):
+                summary["missing_source"].append(hubfile.id)
+                continue
+            with storage.readable_file(hubfile) as source:
+                errors = self.validate_on_ingest(source, hubfile.name)
+                if not errors:
+                    summary["valid"] += 1
+                    continue
+                try:
+                    with open(source, encoding="utf-8-sig") as handle:
+                        text = handle.read()
+                except (OSError, UnicodeDecodeError):
+                    text = ""
+            repaired, quoted = quote_underscore_names(text)
+            with tempfile.TemporaryDirectory() as folder:
+                path = os.path.join(folder, "model.uvl")
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(repaired)
+                if not quoted or self.validate_on_ingest(path, hubfile.name):
+                    summary["unrepaired"].append(
+                        (hubfile.id, hubfile.dataset_id, errors)
+                    )
+                    continue
+                summary["repaired"].append((hubfile.id, hubfile.dataset_id, quoted))
+                if dry_run:
+                    continue
+                storage.put_readable(hubfile, path)
+            try:
+                run_task(TRANSFORM_TASK, hubfile_id=hubfile.id, timeout=timeout)
+            except Exception as exc:
+                summary["failed"].append((hubfile.id, str(exc)))
         return summary
 
     def enqueue_missing_format_transforms(

@@ -61,12 +61,22 @@ model.
 splent feature:uvl generate [--force] [--dataset ID]   # the missing formats
 splent feature:uvl pending [--dataset ID]              # how many are missing
 splent feature:uvl check [--dataset ID]                # stored models the check refuses
+splent feature:uvl repair [--dataset ID] [--dry-run]   # repair the leading underscores
 ```
 
 `check` runs the check of a model that comes in on the models already
 stored, as analyses read them (the repaired copy when there is one), and
 changes nothing. A model stored before the check read the lexer's errors
 (before 0.7.0) may not parse: flamapy read a feature named `_A` as `A`.
+
+`repair` quotes, in a stored model the check refuses, every name that
+starts with an underscore (`_A` becomes `"_A"`), outside strings and
+comments. When that makes the model valid, it is kept as the model's
+readable copy (hubfile's `READABLE`), which analyses, the code view and the
+download formats read, and the formats are made again from it. What was
+published, the bytes its DOI cites, stays as it was. A model refused for
+anything else is left untouched and listed for a curator. `--dry-run`
+lists what would be repaired.
 
 ### The feature model
 
