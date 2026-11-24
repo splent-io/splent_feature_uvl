@@ -76,7 +76,8 @@ def write_formats(source: str, folder: str, formats: list) -> dict:
             WRITERS[fmt](fm, os.path.join(folder, fmt))
             outcome[fmt] = None
         except Exception as error:  # noqa: BLE001 - reported, per format
-            outcome[fmt] = str(error)
+            # MemoryError() has no message, and an empty one reads as success.
+            outcome[fmt] = str(error) or type(error).__name__
     return outcome
 
 

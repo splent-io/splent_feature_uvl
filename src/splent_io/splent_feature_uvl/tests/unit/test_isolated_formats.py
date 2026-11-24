@@ -58,3 +58,19 @@ def test_logical_constraints_keep_the_boolean_formats(tmp_path):
     outcome = tasks.write_formats(str(source), str(tmp_path), ["dimacs", "splot"])
 
     assert outcome == {"dimacs": None, "splot": None}
+
+
+def test_an_error_without_a_message_is_still_an_error(tmp_path, monkeypatch):
+    # A writer past the memory limit raises MemoryError(), whose message is
+    # empty: taken for a success, the missing file was then copied.
+    source = tmp_path / "pizza.uvl"
+    source.write_text(PIZZA)
+
+    def out_of_memory(fm, path):
+        raise MemoryError()
+
+    monkeypatch.setitem(tasks.WRITERS, "dimacs", out_of_memory)
+
+    outcome = tasks.write_formats(str(source), str(tmp_path), ["dimacs", "splot"])
+
+    assert outcome == {"dimacs": "MemoryError", "splot": None}
