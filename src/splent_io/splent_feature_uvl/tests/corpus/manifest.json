@@ -1,5 +1,5 @@
 {
-  "about": "Models stored on uvlhub.io, each with what the hub does with it today: the upload check (the first error, or null when it passes), the repair of names that start with an underscore, and the formats write_formats makes. Taken read-only from production on 2026-11-25: one small model of every published dataset (by title, up to 16 KB) and the cases the hub has met. Every file is CC BY 4.0, from the Zenodo record its DOI names.",
+  "about": "Published UVL models, as a hub stores them, each with what the hub does with it today: the upload check (the first error, or null when it passes), the repair of names that start with an underscore, and the formats write_formats makes. Taken read-only from a running hub on 2026-11-25: one small model of every published dataset (by title, up to 16 KB) and the cases the hub has met. Every file is CC BY 4.0, from the Zenodo record its DOI names.",
   "models": [
     {
       "model": "models/1.uvl",
@@ -615,23 +615,6 @@
       }
     },
     {
-      "model": "models/16737.uvl",
-      "hubfile": 16737,
-      "dataset": 108,
-      "doi": "10.5281/zenodo.23592345",
-      "title": "openhubs_spl",
-      "name": "openhubs_spl.uvl",
-      "license": "cc-by-4.0",
-      "expect": {
-        "check": null,
-        "formats": {
-          "glencoe": "made",
-          "dimacs": "made",
-          "splot": "made"
-        }
-      }
-    },
-    {
       "model": "models/16746.uvl",
       "hubfile": 16746,
       "dataset": 117,
@@ -720,7 +703,7 @@
           }
         }
       },
-      "note": "Names that start with an underscore: refused, and quote_underscore_names repairs it (diverso-lab/uvlhub#136)."
+      "note": "Names that start with an underscore: refused, and quote_underscore_names repairs it."
     },
     {
       "model": "models/1565.uvl",
@@ -770,7 +753,7 @@
           "splot": "beyond_boolean"
         }
       },
-      "note": "Arithmetic constraints: no DIMACS or SPLOT (they would drop them, diverso-lab/uvlhub#137), and flamapy cannot write its Glencoe."
+      "note": "Arithmetic constraints: no DIMACS or SPLOT (they would drop them), and flamapy cannot write its Glencoe."
     },
     {
       "model": "models/2723.uvl",

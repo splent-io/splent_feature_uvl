@@ -347,8 +347,8 @@ splent feature:test splent_feature_uvl
 splent feature:contract splent_feature_uvl
 ```
 
-`tests/corpus` holds models stored on uvlhub.io (CC BY 4.0, each with the
-DOI of its Zenodo record in `manifest.json`): one small model of every
+`tests/corpus` holds published UVL models as a hub stores them (CC BY 4.0,
+each with the DOI of its Zenodo record in `manifest.json`): one small model of every
 published dataset and the cases the hub has met. The manifest records what
 the hub does with each today, the first error of the check, the underscore
 repair and the formats made, and `tests/unit/test_real_models.py` compares.

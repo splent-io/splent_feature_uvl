@@ -1,9 +1,9 @@
-"""The models stored on uvlhub.io, not models written for a test: what the hub
-does with each today (the upload check, the repair of names that start with
-an underscore, the formats it makes) against what tests/corpus/manifest.json
-records. A synthetic model of four lines let through for years models that
-did not parse and CNF files that dropped constraints; these are the ones the
-hub actually holds. A change of flamapy, of uvlparser or of this feature that
+"""Published UVL models as a hub stores them, not models written for a test:
+what the hub does with each today (the upload check, the repair of names that
+start with an underscore, the formats it makes) against what
+tests/corpus/manifest.json records. A synthetic model of four lines let
+through for years models that did not parse and CNF files that dropped
+constraints; these are the ones a hub actually holds. A change of flamapy, of uvlparser or of this feature that
 changes how any of them is read fails here, naming the model.
 
 When a change is meant, record its outcome in the manifest with it."""
