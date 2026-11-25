@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_uvl"
-version = "0.9.0"
+version = "0.10.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "GPL-3.0-or-later"
@@ -77,7 +77,7 @@ repair = { usage = "[OPTIONS]", help = "Repair the stored UVL models refused for
 [tool.splent.contract.requires]
 features = ["auth", "dataset>=0.6.0", "hubfile>=0.14.0"]
 features_optional = ["explore>=0.4.0", "statistics"]
-env_vars = ["FLAMAPY_IDE_ORIGINS", "FLAMAPY_IDE_URL", "UVL_DERIVED_FORMATS", "UVL_EXTENSIONS", "UVL_IMPORT_ALLOWED_HOSTS", "UVL_IMPORT_MAX_SIZE", "UVL_IMPORT_TIMEOUT", "UVL_MAX_SIZE", "UVL_TRANSFORM_MEMORY_MB", "UVL_TRANSFORM_TIMEOUT"]
+env_vars = ["FLAMAPY_IDE_ORIGINS", "FLAMAPY_IDE_URL", "UVL_DERIVED_FORMATS", "UVL_EXTENSIONS", "UVL_IMPORT_ALLOWED_HOSTS", "UVL_IMPORT_MAX_SIZE", "UVL_IMPORT_TIMEOUT", "UVL_MAX_SIZE", "UVL_TRANSFORM_MEMORY_MB", "UVL_TRANSFORM_TIMEOUT", "UVL_WORKBENCH_STORAGE"]
 signals  = ["hubfile-created"]
 
 [tool.splent.contract.extensible]
