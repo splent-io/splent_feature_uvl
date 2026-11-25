@@ -1,7 +1,10 @@
+import json
 import logging
 import os
 import re
 import tempfile
+from datetime import datetime, timezone
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 from antlr4 import CommonTokenStream, FileStream
@@ -53,6 +56,55 @@ def quote_underscore_names(text: str) -> tuple[str, int]:
         return f'"{match.group(1)}"'
 
     return _UNDERSCORE_NAME.sub(quote, text), quoted
+
+
+# The file in the feature's state where check --watch keeps what it found,
+# and how often a long run saves it, so a run cut short loses little.
+CHECK_STATE = "check.json"
+CHECK_SAVE_EVERY = 500
+# What reads a model in the check: when one of them changes version, every
+# model is checked again.
+CHECKER_PACKAGES = (
+    "splent_feature_uvl",
+    "uvlparser",
+    "flamapy-fm",
+    "antlr4-python3-runtime",
+)
+
+
+def _checker() -> str:
+    found = []
+    for name in CHECKER_PACKAGES:
+        try:
+            found.append(f"{name} {version(name)}")
+        except PackageNotFoundError:
+            found.append(f"{name} ?")
+    return ", ".join(found)
+
+
+def _read_state(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as handle:
+            state = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return state if isinstance(state, dict) else {}
+
+
+def _write_state(path: str, checker: str, models: dict, complete: bool) -> None:
+    """Write the state whole, in place at once: a reader never sees half."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    state = {
+        "checker": checker,
+        "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "complete": complete,
+        "models": models,
+    }
+    with tempfile.NamedTemporaryFile(
+        "w", dir=os.path.dirname(path), suffix=".tmp", delete=False, encoding="utf-8"
+    ) as handle:
+        json.dump(state, handle)
+    os.replace(handle.name, path)
 
 
 class FeatureModelService(BaseService):
@@ -250,6 +302,86 @@ class FlamapyService:
                 errors = self.validate_on_ingest(source, hubfile.name)
             if errors:
                 summary["invalid"].append((hubfile.id, hubfile.dataset_id, errors))
+        return summary
+
+    def watch_stored_models(self, full: bool = False) -> dict:
+        """The check of the stored models a periodic job runs (``check
+        --watch``): it says when a model that passed, or a new one, fails.
+
+        What it found is kept in the feature's state (CHECK_STATE): for each
+        model, what was read (the key of the readable copy or of the file,
+        and when it was written) and whether it failed. A run checks again
+        only the models new or changed since, so a daily run takes seconds;
+        all of them when the checker changed (this feature, uvlparser,
+        flamapy or antlr, CHECKER_PACKAGES) or with ``full``. The first run
+        records what fails as the baseline and reports nothing. After it,
+        a model that fails and did not report_degraded, once per run, so
+        the people who run the site are told (an alert, with
+        splent_feature_observability).
+
+        Raises BlockingIOError when another run holds the lock."""
+        from splent_framework.observability import report_degraded
+        from splent_framework.storage import feature_storage
+
+        files = feature_storage(__name__)
+        storage = StorageService()
+        checker = _checker()
+        summary = {
+            "total": 0,
+            "checked": 0,
+            "invalid": [],
+            "new": [],
+            "fixed": [],
+            "missing_source": [],
+            "baseline": False,
+        }
+        with files.lock("check", blocking=False):
+            path = os.path.join(files.state_dir, CHECK_STATE)
+            state = _read_state(path)
+            known = state.get("models")
+            summary["baseline"] = known is None
+            known = known or {}
+            # A run cut short leaves its models: those it had not reached
+            # are still part of the baseline, not new.
+            unknown_is_new = not summary["baseline"] and state.get("complete", True)
+            reuse = not full and state.get("checker") == checker
+            models = {}
+            for hubfile in self._scoped_hubfiles(None):
+                summary["total"] += 1
+                if not storage.exists(hubfile):
+                    summary["missing_source"].append(hubfile.id)
+                    continue
+                key = storage.readable_key(hubfile) or storage.key_of(hubfile)
+                read = f"{key}@{storage.backend.modified(key):.0f}"
+                before = known.get(str(hubfile.id))
+                if reuse and before and before.get("read") == read:
+                    failing = bool(before.get("failing"))
+                else:
+                    with storage.readable_file(hubfile) as source:
+                        errors = self.validate_on_ingest(source, hubfile.name)
+                    failing = bool(errors)
+                    summary["checked"] += 1
+                    was_failing = (
+                        bool(before.get("failing")) if before else not unknown_is_new
+                    )
+                    if failing and not was_failing:
+                        summary["new"].append((hubfile.id, hubfile.dataset_id, errors))
+                    if summary["checked"] % CHECK_SAVE_EVERY == 0:
+                        _write_state(path, checker, {**known, **models}, False)
+                if failing:
+                    summary["invalid"].append(hubfile.id)
+                elif before and before.get("failing"):
+                    summary["fixed"].append(hubfile.id)
+                models[str(hubfile.id)] = {"read": read, "failing": failing}
+            _write_state(path, checker, models, True)
+
+        if summary["new"]:
+            report_degraded(
+                "uvl",
+                "Stored UVL models fail the upload check.",
+                models=len(summary["new"]),
+                hubfiles=[hubfile_id for hubfile_id, _, _ in summary["new"][:20]],
+            )
         return summary
 
     def repair_stored_models(

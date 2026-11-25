@@ -6,6 +6,7 @@ Exposed under the ``feature:uvl`` group::
     splent feature:uvl generate [--force] [--dataset ID]
     splent feature:uvl pending [--dataset ID]
     splent feature:uvl check [--dataset ID]
+    splent feature:uvl check --watch [--full]
     splent feature:uvl repair [--dataset ID] [--dry-run]
 
 The transformations run in this process, one after the other: a background
@@ -128,8 +129,26 @@ def pending(dataset_id):
     default=None,
     help="Only check the hubfiles of this dataset id.",
 )
-def check(dataset_id):
+@click.option(
+    "--watch",
+    is_flag=True,
+    help="For a periodic job: check what is new or changed since the last run "
+    "and alert when a model that passed fails.",
+)
+@click.option(
+    "--full",
+    is_flag=True,
+    help="With --watch, check every model again.",
+)
+def check(dataset_id, watch, full):
     """Run the upload check on the UVL models already stored and list those that fail it."""
+    if watch:
+        if dataset_id is not None:
+            raise click.UsageError("--watch checks every dataset; leave out --dataset.")
+        _watch(full)
+        return
+    if full:
+        raise click.UsageError("--full goes with --watch.")
     scope = f"dataset {dataset_id}" if dataset_id is not None else "all datasets"
     summary = flamapy_service.check_stored_models(dataset_id=dataset_id)
 
@@ -166,6 +185,53 @@ def check(dataset_id):
         click.echo(
             click.style("✅ Every stored model passes the upload check.", fg="green")
         )
+
+
+def _watch(full):
+    try:
+        summary = flamapy_service.watch_stored_models(full=full)
+    except BlockingIOError:
+        click.echo(click.style("Another check --watch is running.", fg="yellow"))
+        return
+    click.echo(
+        click.style(
+            f"🔎 {summary['total']} stored models, {summary['checked']} checked "
+            "(new, changed or read by a new checker).",
+            fg="cyan",
+        )
+    )
+    for hubfile_id, hubfile_dataset_id, errors in summary["new"]:
+        click.echo(
+            click.style(
+                f"❌ Hubfile {hubfile_id} (dataset {hubfile_dataset_id}) fails now: "
+                f"{errors[0]}",
+                fg="red",
+            )
+        )
+    for hubfile_id in summary["fixed"]:
+        click.echo(click.style(f"✅ Hubfile {hubfile_id} passes now.", fg="green"))
+    for hubfile_id in summary["missing_source"]:
+        click.echo(
+            click.style(
+                f"⚠️  Hubfile {hubfile_id} skipped — no UVL file on disk.", fg="yellow"
+            )
+        )
+    failing = len(summary["invalid"])
+    if summary["baseline"]:
+        click.echo(
+            f"First run: {failing} stored models fail the check, the baseline "
+            "the next runs compare with."
+        )
+    elif summary["new"]:
+        click.echo(
+            click.style(
+                f"{len(summary['new'])} models fail that did not; the operators "
+                f"were alerted. {failing} fail in all.",
+                fg="red",
+            )
+        )
+    else:
+        click.echo(f"No model fails that did not. {failing} fail in all.")
 
 
 @click.command("repair")

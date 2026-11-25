@@ -68,6 +68,7 @@ model.
 splent feature:uvl generate [--force] [--dataset ID]   # the missing formats
 splent feature:uvl pending [--dataset ID]              # how many are missing
 splent feature:uvl check [--dataset ID]                # stored models the check refuses
+splent feature:uvl check --watch [--full]              # the same, for a periodic job
 splent feature:uvl repair [--dataset ID] [--dry-run]   # repair the leading underscores
 ```
 
@@ -84,6 +85,27 @@ download formats read, and the formats are made again from it. What was
 published, the bytes its DOI cites, stays as it was. A model refused for
 anything else is left untouched and listed for a curator. `--dry-run`
 lists what would be repaired.
+
+`check --watch` is the check a periodic job runs, from cron like the other
+periodic commands of a product, daily say:
+
+```
+10 5 * * *   docker exec -u splent <web container> splent feature:uvl check --watch
+```
+
+It keeps what it found in the feature's state (`uvl/state/check.json` in
+the product's storage): for each model, what was read and whether it
+failed. A run reads again only the models new or changed since (a new
+file, a replaced one, a readable copy written), so a daily run takes
+seconds; every model when the checker changed (this feature, uvlparser,
+flamapy-fm or the antlr runtime, the versions installed) or with `--full`.
+The first run records what fails as the baseline and alerts nothing; a run
+over many models saves as it goes, and one cut short leaves the models it
+had not reached in the baseline. After it, when a model that passed, or a
+new one, fails, the run lists it and calls `report_degraded("uvl", ...)`
+once, which a product with an observability feature turns into an alert
+to the people who run the site. A model that passes again is listed too.
+Two runs at once: the second says so and stops.
 
 ### The feature model
 
@@ -324,6 +346,14 @@ their own licences), pinned in `pyproject.toml`.
 splent feature:test splent_feature_uvl
 splent feature:contract splent_feature_uvl
 ```
+
+`tests/corpus` holds models stored on uvlhub.io (CC BY 4.0, each with the
+DOI of its Zenodo record in `manifest.json`): one small model of every
+published dataset and the cases the hub has met. The manifest records what
+the hub does with each today, the first error of the check, the underscore
+repair and the formats made, and `tests/unit/test_real_models.py` compares.
+A change that reads any of them otherwise fails naming the model; when the
+change is meant, record the new outcome in the manifest with it.
 
 ## Release
 

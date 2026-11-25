@@ -115,6 +115,4 @@ def test_the_corpus_holds_the_cases_the_hub_has_met():
         e.get("formats", {}).get("dimacs") == "beyond_boolean" for e in by_id.values()
     )
     # Valid, every format made.
-    assert any(
-        set(e.get("formats", {}).values()) == {"made"} for e in by_id.values()
-    )
+    assert any(set(e.get("formats", {}).values()) == {"made"} for e in by_id.values())
