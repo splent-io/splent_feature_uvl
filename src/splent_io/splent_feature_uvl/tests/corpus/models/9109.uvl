@@ -1,0 +1,26 @@
+namespace IndustrialRoboticsControl
+
+features
+  RootFeature {abstract}
+    mandatory
+      ChildA
+        alternative
+          X
+          Y
+      ChildB
+        or
+          P
+          Q
+      [2..3]
+        A1
+        A2
+        A3
+    optional
+      B1
+      B2
+    C1
+constraints
+  ChildA => !ChildB
+  A1 | A2 | A3 => B1 & B2
+  X | Y => C1
+  P | Q => C1=>!C1

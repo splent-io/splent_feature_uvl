@@ -1,0 +1,8 @@
+features
+	demo_spl
+		mandatory
+			auth {org 'splent-io', package 'splent_feature_auth'}
+		optional
+			signup {org 'splent-io', package 'splent_feature_signup'}
+constraints
+	signup => auth

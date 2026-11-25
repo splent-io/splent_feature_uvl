@@ -1,0 +1,27 @@
+namespace VideoStreamingService
+
+features
+	StreamingService {abstract}
+		mandatory
+			Plan {abstract}
+				alternative
+					Basic
+					Premium
+					Family
+			Content {abstract}
+				or
+					Movies
+					Series
+					Documentaries
+			Quality {abstract}
+				alternative
+					SD
+					HD
+					UltraHD
+		optional
+			OfflineDownloads
+			MultiScreen
+			AdFreeExperience
+
+constraints
+	UltraHD => Premium

@@ -1,0 +1,24 @@
+imports
+  nested."string-attributes-external" as external
+
+namespace AutomotiveInfotainmentPlatform
+
+features
+    Root
+        mandatory
+            String ModelName {abstract}
+            Integer Year
+            Real Mileage
+            Boolean IsElectric
+        optional
+            String Color
+            Integer SteeringWheelDiameter
+            external.GPSModule {Model 'Default'}
+            external.Radio {Band 'FM', Volume 50}
+
+constraints
+    len(ModelName) > 3
+    Year >= 2010 & Year <= 2023
+    Mileage >= 0.0 & Mileage <= 100000.0
+    IsElectric => Mileage == 0.0
+    external.GPSModule.Model != 'None' | external.Radio.Band == 'AM'

@@ -1,0 +1,36 @@
+features 
+	ClickerGame
+		mandatory
+			InitialValues
+				mandatory
+					Integer ClickPower {default 1}
+					Integer AutoPower {default 0}
+			UpgradeOptions
+				mandatory
+					String Upgrade1Name
+					Integer Upgrade1Cost
+					String Upgrade2Name
+					Integer Upgrade2Cost
+					String Upgrade3Name
+					Integer Upgrade3Cost
+					String Upgrade4Name
+					Integer Upgrade4Cost
+			AchievementOptions
+				mandatory
+					String Achievement1Name
+					String Achievement2Name
+					String Achievement3Name
+					String Achievement4Name
+		optional
+			RebirthSystem
+			HistorySystem
+			OnlineFunctionality
+constraints
+	len(Upgrade1Name) > 0
+	len(Upgrade2Name) > 0
+	len(Upgrade3Name) > 0
+	len(Upgrade4Name) > 0
+	len(Achievement1Name) > 0
+	len(Achievement2Name) > 0
+	len(Achievement3Name) > 0
+	len(Achievement4Name) > 0

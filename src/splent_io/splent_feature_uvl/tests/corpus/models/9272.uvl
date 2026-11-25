@@ -1,0 +1,23 @@
+namespace PrecisionAgricultureMonitoring
+
+features
+    Root {abstract}
+        mandatory
+            FieldSensor {abstract}
+                or
+                    TemperatureSensor {Temperature 0}
+                    HumiditySensor {Humidity 0}
+                    SoilMoistureSensor {SoilMoisture 0}
+            CropType {abstract}
+                mandatory
+                    Wheat {CropFactor 1.2}
+                    Corn {CropFactor 1.3}
+                    Soybean {CropFactor 1.4}
+            IrrigationControl {abstract}
+                or
+                    ManualIrrigation {Manual true}
+                    AutomaticIrrigation {Automatic true}
+    Root:FieldSensor => Rainfall {Rainfall 0}
+constraints
+    Wheat.CropFactor > 1.1 && Corn.CropFactor < 1.5
+    HumiditySensor.Humidity < 60 || TemperatureSensor.Temperature > 30

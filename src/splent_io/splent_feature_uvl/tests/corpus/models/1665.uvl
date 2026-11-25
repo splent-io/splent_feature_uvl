@@ -1,0 +1,48 @@
+namespace spl_drones_propellers
+
+features
+    PropellerConfiguration {abstract}
+        mandatory
+            Geometry {abstract}
+                mandatory
+                    Radius
+                    Pitch
+                    Hub {abstract}
+                        mandatory
+                            hub_length
+                            hub_radius
+                    Blades {abstract}
+                        mandatory
+                            NumBlades {abstract}
+                                alternative
+                                    two
+                                    three
+                                    four
+                            RotationDirection {abstract}
+                                alternative
+                                    clockwise
+                                    counterclockwise
+                            TipShape {abstract}
+                                alternative
+                                    square
+                                    rounded
+                                    swept
+                        optional
+                            Taper_ratio
+                    Shaft {abstract}
+                        mandatory
+                            ShaftDiameter {abstract}
+                                alternative
+                                    small_1_5mm
+                                    large_5_0mm
+            AerodynamicProfile {abstract}
+                mandatory
+                    Symmetry {abstract}
+                        alternative
+                            symmetrical
+                            cambered
+                    Thickness {abstract}
+                        alternative
+                            thin
+                            medium
+                            thick

@@ -1,0 +1,20 @@
+namespace VideoStreamingService
+
+features
+    SubscriptionPlan {abstract}
+        mandatory
+            Tier1
+            Tier2
+            Tier3
+        optional
+            AddOns
+                or
+                    CustomizationPackage
+                    LiveStreaming
+                alternative
+                    ContentLocking
+                    AnalyticsReporting
+        
+ constraints
+    Tier1.Price + Tier2.Price < 50.00
+    contentLocking.Price <= liveStreaming.Price / 2

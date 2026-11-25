@@ -1,0 +1,14 @@
+namespace OnlineBankingApplication
+
+features
+  UserID {abstract}
+    mandatory
+      Username     # attribute USEID
+      Password     # attribute PWDMDN
+        constraint PWDENL => PasswordLength >= 8 & PasswordLength <= 20
+      Gender       # attribute GENDRPRG
+    
+    optional
+      FirstName   # attribute FNAME1
+      LastName     # attribute FNAME2
+      Address      # attribute FRSTLN

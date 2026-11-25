@@ -1,0 +1,18 @@
+features
+	musicquizz
+		mandatory
+			app_color
+				alternative
+					blue {value '#1877f2'}
+					green {value '#25d366'}
+					yellow {value '#fffc00'}
+			HomeScreen
+			puntos
+			recompensa
+			Integer rondas
+			totalopciones
+				mandatory
+					Integer total_songs
+					Integer onfire_extra_points
+			Integer tiemporespuesta
+			String server_address

@@ -1,0 +1,20 @@
+features
+	sample_splent_app 
+		mandatory
+			auth {org 'splent-io', package 'splent_feature_auth'}
+		mandatory
+			public {org 'splent-io', package 'splent_feature_public'}
+		optional
+			redis {org 'splent-io', package 'splent_feature_redis'}
+		optional
+			mail {org 'splent-io', package 'splent_feature_mail'}
+		optional
+			confirmemail {org 'splent-io', package 'splent_feature_confirmemail'}
+		optional
+			profile {org 'splent-io', package 'splent_feature_profile'}
+		optional
+			reset {org 'splent-io', package 'splent_feature_reset'}
+constraints
+	profile => auth
+	confirmemail => mail
+	reset => mail

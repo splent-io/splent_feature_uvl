@@ -1,0 +1,29 @@
+namespace uvlhighlightConfig
+
+include
+    Boolean.group-cardinality
+
+features
+    uvlhighlight {abstract}
+        mandatory
+            "Package Metadata" {version '1.4', lastUpdate '2026/04/16'}
+            Theme {abstract}
+                alternative
+                    bw                  // Black and White (Academic printing)
+                    flamapy             // flamapy.ide ecosystem colors
+                    uvls                // Visual Studio (UVLS plugin)/Dark theme
+                    standard {default}  // Default purple/orange palette
+        optional
+            FontSelection {abstract}
+                alternative
+                    beramono {default}  // Default Bera Mono font
+                    inconsolata         // Inconsolata font
+            String LanguageVersion {status 'planned'}
+            LanguageLevels {status 'planned'}
+            DynamicExtensions {abstract}
+                optional
+                    UserAttributes cardinality [1..*]  // via \uvlattributes{...}
+                        mandatory
+                            String AttributeName
+constraints
+    len(AttributeName) > 0

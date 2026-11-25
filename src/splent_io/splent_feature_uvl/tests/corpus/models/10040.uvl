@@ -1,0 +1,15 @@
+```uvl
+namespace EnterpriseCybersecurityFramework
+
+features
+    Root {abstract}
+        mandatory
+            UserManagement {UserCount 100, SecurityScore 5.0}
+                optional
+                    AuthenticationMethods {method "Password", score 3.0}
+                    EncryptionEnabled {enabled true, score 2.0}
+                    MultiFactorAuthentication {enabled true, score 1.5}
+            NetworkSecurity {Firewalls 5, AntivirusCoverage 80}
+                mandatory
+                    FirewallType {type "Next generation"}
+                optional

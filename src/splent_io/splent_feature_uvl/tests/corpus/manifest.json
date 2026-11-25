@@ -1,0 +1,913 @@
+{
+  "about": "Models stored on uvlhub.io, each with what the hub does with it today: the upload check (the first error, or null when it passes), the repair of names that start with an underscore, and the formats write_formats makes. Taken read-only from production on 2026-11-25: one small model of every published dataset (by title, up to 16 KB) and the cases the hub has met. Every file is CC BY 4.0, from the Zenodo record its DOI names.",
+  "models": [
+    {
+      "model": "models/1.uvl",
+      "hubfile": 1,
+      "dataset": 1,
+      "doi": "10.5281/zenodo.12688188",
+      "title": "Mobile Phone",
+      "name": "dm_mobile_phone.csv.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 10:5 - extraneous input '2.1' expecting {'String', 'Boolean', 'Integer', 'Real', ID_NOT_STRICT, ID_STRICT}",
+        "repair": null,
+        "readable": {
+          "check": null,
+          "formats": {
+            "glencoe": "made",
+            "dimacs": "made",
+            "splot": "made"
+          }
+        }
+      },
+      "readable": "models/1.readable.uvl",
+      "note": "Refused as published (a version number as a feature name); its readable copy, made by the 2.12 migration, passes."
+    },
+    {
+      "model": "models/2.uvl",
+      "hubfile": 2,
+      "dataset": 2,
+      "doi": "10.5281/zenodo.12688333",
+      "title": "DOPLER",
+      "name": "dm_DOPLERTools.csv.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 16:30 - extraneous input '.0' expecting {'{', NEWLINE, 'cardinality'}",
+        "repair": null,
+        "readable": {
+          "check": null,
+          "formats": {
+            "glencoe": "made",
+            "dimacs": "made",
+            "splot": "made"
+          }
+        }
+      },
+      "readable": "models/2.readable.uvl",
+      "note": "Refused as published; its readable copy passes."
+    },
+    {
+      "model": "models/5.uvl",
+      "hubfile": 5,
+      "dataset": 3,
+      "doi": "10.5281/zenodo.12688521",
+      "title": "BMD",
+      "name": "dm_HICSSDM.csv.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/6.uvl",
+      "hubfile": 6,
+      "dataset": 4,
+      "doi": "10.5281/zenodo.12688811",
+      "title": "Online Shop",
+      "name": "dm_eShop_DM.csv.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/7.uvl",
+      "hubfile": 7,
+      "dataset": 5,
+      "doi": "10.5281/zenodo.12689192",
+      "title": "BerkeleyDB",
+      "name": "berkeleydb.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/143.uvl",
+      "hubfile": 143,
+      "dataset": 12,
+      "doi": "10.5281/zenodo.12697351",
+      "title": "KConfig",
+      "name": "axTLS.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/185.uvl",
+      "hubfile": 185,
+      "dataset": 16,
+      "doi": "10.5281/zenodo.12697413",
+      "title": "Chat System",
+      "name": "chat_system.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/188.uvl",
+      "hubfile": 188,
+      "dataset": 19,
+      "doi": "10.5281/zenodo.12697454",
+      "title": "Radio Frequency Warner",
+      "name": "ovm_RFW.ovm.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 6:6 - token recognition error at: ':'",
+        "repair": null,
+        "readable": {
+          "check": null,
+          "formats": {
+            "glencoe": "made",
+            "dimacs": "error",
+            "splot": "made"
+          }
+        }
+      },
+      "readable": "models/188.readable.uvl",
+      "note": "Refused as published (a colon in a name); its readable copy passes."
+    },
+    {
+      "model": "models/688.uvl",
+      "hubfile": 688,
+      "dataset": 20,
+      "doi": "10.5281/zenodo.12697473",
+      "title": "Complete SPLOT dataset (more than 1000 models)",
+      "name": "model_20180705_2136123533.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1485.uvl",
+      "hubfile": 1485,
+      "dataset": 42,
+      "doi": "10.5281/zenodo.12697489",
+      "title": "Data visualization guidance using a software product line approach",
+      "name": "step4 Select the implementation for the visualization (graphs).uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1487.uvl",
+      "hubfile": 1487,
+      "dataset": 43,
+      "doi": "10.5281/zenodo.12697505",
+      "title": "Feature modelling book",
+      "name": "model.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1488.uvl",
+      "hubfile": 1488,
+      "dataset": 44,
+      "doi": "10.5281/zenodo.12697511",
+      "title": "Software Strategies",
+      "name": "software_strategies.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1489.uvl",
+      "hubfile": 1489,
+      "dataset": 45,
+      "doi": "10.5281/zenodo.12697539",
+      "title": "Smart Governance Product Line",
+      "name": "SGPL.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1491.uvl",
+      "hubfile": 1491,
+      "dataset": 46,
+      "doi": "10.5281/zenodo.13948318",
+      "title": "Smartwatch SPL of Xiaomi Mi Band",
+      "name": "miband1.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1526.uvl",
+      "hubfile": 1526,
+      "dataset": 48,
+      "doi": "10.5281/zenodo.14288315",
+      "title": "Feature models used in the paper \"Learning Constraint Orderings for Direct Diagnosis\"",
+      "name": "REAL-FM-4.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1533.uvl",
+      "hubfile": 1533,
+      "dataset": 49,
+      "doi": "10.5281/zenodo.14288417",
+      "title": "Feature models used in the paper \"Conflict-Guided Data Synthesis for Diagnosis Space Learning\"",
+      "name": "REAL-FM-7.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1536.uvl",
+      "hubfile": 1536,
+      "dataset": 51,
+      "doi": "10.5281/zenodo.15123479",
+      "title": "Smart Governance Product Line (Reduced)",
+      "name": "SGPL_reduced.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1537.uvl",
+      "hubfile": 1537,
+      "dataset": 52,
+      "doi": "10.5281/zenodo.15969966",
+      "title": "CDI AquaIA",
+      "name": "CDI.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1538.uvl",
+      "hubfile": 1538,
+      "dataset": 53,
+      "doi": "10.5281/zenodo.15970648",
+      "title": "GitHub OSS Project Model",
+      "name": "GitHubProject.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1571.uvl",
+      "hubfile": 1571,
+      "dataset": 56,
+      "doi": "10.5281/zenodo.17252231",
+      "title": "Generalized Feature Trees (GFTs)",
+      "name": "TankWar_gft.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1596.uvl",
+      "hubfile": 1596,
+      "dataset": 57,
+      "doi": "10.5281/zenodo.17302643",
+      "title": "Restaurant domain",
+      "name": "JustSalad_2025_Other.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1632.uvl",
+      "hubfile": 1632,
+      "dataset": 58,
+      "doi": "10.5281/zenodo.17308577",
+      "title": "Third Tutorial on UVL (SPLC 2025)",
+      "name": "IngredientsFM.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1635.uvl",
+      "hubfile": 1635,
+      "dataset": 61,
+      "doi": "10.5281/zenodo.17396102",
+      "title": "LLM-based Co-Evolution of Configurable Software Systems (UVL)",
+      "name": "model-v1.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1648.uvl",
+      "hubfile": 1648,
+      "dataset": 70,
+      "doi": "10.5281/zenodo.17648534",
+      "title": "Agile Strategies - Feature Model",
+      "name": "strategies.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1650.uvl",
+      "hubfile": 1650,
+      "dataset": 72,
+      "doi": "10.5281/zenodo.17910370",
+      "title": "An Instrument for Measuring Variability Thinking",
+      "name": "An_Instrument_for_Measuring Variability_Thinking.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1651.uvl",
+      "hubfile": 1651,
+      "dataset": 73,
+      "doi": "10.5281/zenodo.18387757",
+      "title": "Dashboard product line",
+      "name": "Dashboard.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1653.uvl",
+      "hubfile": 1653,
+      "dataset": 75,
+      "doi": "10.5281/zenodo.19219696",
+      "title": "Sample SPLENT app",
+      "name": "sample_splent_app.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1659.uvl",
+      "hubfile": 1659,
+      "dataset": 78,
+      "doi": "10.5281/zenodo.19883358",
+      "title": "Mobile App SPLs (USJ 2024/2025)",
+      "name": "MusicQuizz.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1662.uvl",
+      "hubfile": 1662,
+      "dataset": 79,
+      "doi": "10.5281/zenodo.19883506",
+      "title": "Mobile App SPLs (USJ 2025/2026)",
+      "name": "ClickerGame.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "error",
+          "dimacs": "beyond_boolean",
+          "splot": "beyond_boolean"
+        }
+      }
+    },
+    {
+      "model": "models/1665.uvl",
+      "hubfile": 1665,
+      "dataset": 80,
+      "doi": "10.5281/zenodo.20148676",
+      "title": "Towards a SPL applied to Drone Propellers",
+      "name": "propeller.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1672.uvl",
+      "hubfile": 1672,
+      "dataset": 87,
+      "doi": "10.5281/zenodo.21610307",
+      "title": "cms_spl",
+      "name": "cms_spl.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1673.uvl",
+      "hubfile": 1673,
+      "dataset": 88,
+      "doi": "10.5281/zenodo.21610309",
+      "title": "marketplace_spl",
+      "name": "marketplace_spl.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1674.uvl",
+      "hubfile": 1674,
+      "dataset": 89,
+      "doi": "10.5281/zenodo.21644303",
+      "title": "demo_spl",
+      "name": "demo_spl.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1677.uvl",
+      "hubfile": 1677,
+      "dataset": 92,
+      "doi": "10.5281/zenodo.21694003",
+      "title": "openwiki_spl",
+      "name": "openwiki_spl.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/1683.uvl",
+      "hubfile": 1683,
+      "dataset": 98,
+      "doi": "10.5281/zenodo.22689175",
+      "title": "Web Development OSS Technology Stack Feature Model",
+      "name": "model.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/16737.uvl",
+      "hubfile": 16737,
+      "dataset": 108,
+      "doi": "10.5281/zenodo.23592345",
+      "title": "openhubs_spl",
+      "name": "openhubs_spl.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/16746.uvl",
+      "hubfile": 16746,
+      "dataset": 117,
+      "doi": "10.5281/zenodo.23799718",
+      "title": "The FM of the UVLhighlight package for LaTeX",
+      "name": "fm_uvlhighlight.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "error",
+          "dimacs": "beyond_boolean",
+          "splot": "beyond_boolean"
+        }
+      },
+      "note": "include of language levels, attributes and arithmetic constraints."
+    },
+    {
+      "model": "models/16747.uvl",
+      "hubfile": 16747,
+      "dataset": 118,
+      "doi": "10.5281/zenodo.23800448",
+      "title": "Pizza FM with full expressiveness for SMT analysis",
+      "name": "Pizza_SMT.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "error",
+          "dimacs": "beyond_boolean",
+          "splot": "beyond_boolean"
+        }
+      }
+    },
+    {
+      "model": "models/16748.uvl",
+      "hubfile": 16748,
+      "dataset": 119,
+      "doi": "10.5281/zenodo.23800812",
+      "title": "A configurable AI assistant SPL",
+      "name": "AIAssistant.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "error",
+          "dimacs": "beyond_boolean",
+          "splot": "beyond_boolean"
+        }
+      }
+    },
+    {
+      "model": "models/20002.uvl",
+      "hubfile": 20002,
+      "dataset": 10001,
+      "doi": "10.5281/zenodo.24204437",
+      "title": "labcompute",
+      "name": "labcompute.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      }
+    },
+    {
+      "model": "models/155.uvl",
+      "hubfile": 155,
+      "dataset": 14,
+      "doi": "10.5281/zenodo.12697381",
+      "title": "Operating Systems (BusyBox)",
+      "name": "2007-06-01_14-40-03.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 1:10 - token recognition error at: '_'",
+        "repair": {
+          "quoted": 2,
+          "check": null,
+          "formats": {
+            "glencoe": "made",
+            "dimacs": "made",
+            "splot": "made"
+          }
+        }
+      },
+      "note": "Names that start with an underscore: refused, and quote_underscore_names repairs it (diverso-lab/uvlhub#136)."
+    },
+    {
+      "model": "models/1565.uvl",
+      "hubfile": 1565,
+      "dataset": 56,
+      "doi": "10.5281/zenodo.17252231",
+      "title": "Generalized Feature Trees (GFTs)",
+      "name": "Truck_gft.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 13:5 - mismatched input 'Type' expecting {'String', 'Boolean', 'Integer', 'Real', ID_NOT_STRICT, ID_STRICT}",
+        "repair": null
+      },
+      "note": "A feature named Type, a UVL keyword: refused, and the underscore repair does not apply."
+    },
+    {
+      "model": "models/4773.uvl",
+      "hubfile": 4773,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "gemma4_31b_it_q8_0__video_streaming_service__boolean__f000010__ctc05pct_attempt1.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "made",
+          "dimacs": "made",
+          "splot": "made"
+        }
+      },
+      "note": "A small valid model: every format made."
+    },
+    {
+      "model": "models/14462.uvl",
+      "hubfile": 14462,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "qwen2.5_7b__video_streaming_service__arithmetic__f000010__ctc15pct_attempt1.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "error",
+          "dimacs": "beyond_boolean",
+          "splot": "beyond_boolean"
+        }
+      },
+      "note": "Arithmetic constraints: no DIMACS or SPLOT (they would drop them, diverso-lab/uvlhub#137), and flamapy cannot write its Glencoe."
+    },
+    {
+      "model": "models/2723.uvl",
+      "hubfile": 2723,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "claude_sonnet_4_6_no_thinking__e_commerce_product_catalogue__type_level__f000010__ctc10pct_attempt2.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "error",
+          "dimacs": "beyond_boolean",
+          "splot": "beyond_boolean"
+        }
+      },
+      "note": "Type-level constraints (numeric attributes): no DIMACS or SPLOT, no Glencoe."
+    },
+    {
+      "model": "models/5791.uvl",
+      "hubfile": 5791,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "qwen3_235b_a22b_q4_k_m__enterprise_cybersecurity_framewo__boolean__f001000__ctc10pct_attempt1.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": null,
+        "formats": {
+          "glencoe": "unreadable",
+          "dimacs": "unreadable",
+          "splot": "unreadable"
+        }
+      },
+      "note": "An empty file. It passes the upload check, yet flamapy cannot read it: no format is made."
+    },
+    {
+      "model": "models/10040.uvl",
+      "hubfile": 10040,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "qwen2.5_coder_7b__enterprise_cybersecurity_framewo__arithmetic__f001000__ctc05pct_attempt4.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 1:0 - token recognition error at: '`'",
+        "repair": null
+      },
+      "note": "LLM output with a Markdown code fence."
+    },
+    {
+      "model": "models/5194.uvl",
+      "hubfile": 5194,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "llama3.2_latest__online_banking_application__boolean__f001000__ctc05pct_attempt3.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 6:19 - token recognition error at: '#'",
+        "repair": null
+      },
+      "note": "LLM output with a # comment."
+    },
+    {
+      "model": "models/9272.uvl",
+      "hubfile": 9272,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "deepseek_coder_v2_16b__precision_agriculture_monitoring__arithmetic__f001000__ctc05pct_attempt1.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 20:8 - token recognition error at: ':'",
+        "repair": null
+      },
+      "note": "LLM output in a YAML-like dialect (a colon in a name)."
+    },
+    {
+      "model": "models/9109.uvl",
+      "hubfile": 9109,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "deepseek_coder_v2_16b__industrial_robotics_control__boolean__f001000__ctc10pct_attempt2.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 14:6 - missing '<DEDENT>' at '[2..3]'",
+        "repair": null
+      },
+      "note": "LLM output with a cardinality where the indentation expects a group."
+    },
+    {
+      "model": "models/11145.uvl",
+      "hubfile": 11145,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "llama3.3_70b__industrial_robotics_control__type_level__f000010__ctc05pct_attempt2.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 10:2 - token recognition error at: '_'",
+        "repair": {
+          "quoted": 1,
+          "check": "The UVL has the following error that prevents reading it: Line 10:2 - extraneous input '\"_ControlSystem\"' expecting {<EOF>, NEWLINE, '<DEDENT>', 'constraints', 'or', 'alternative', 'optional', 'mandatory', CARDINALITY}"
+        }
+      },
+      "note": "A name with a leading underscore that the repair quotes, refused for another error after it."
+    },
+    {
+      "model": "models/8630.uvl",
+      "hubfile": 8630,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "deepseek_coder_v2_16b__automotive_infotainment_platform__type_level__f000100__ctc05pct_attempt1.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 4:0 - mismatched input 'namespace' expecting {<EOF>, NEWLINE, 'features', 'constraints'}",
+        "repair": null
+      },
+      "note": "namespace after the include block."
+    },
+    {
+      "model": "models/3561.uvl",
+      "hubfile": 3561,
+      "dataset": 105,
+      "doi": "10.5281/zenodo.23413809",
+      "title": "LLM-generated UVL feature models (UVL_LLM_Guided_Generation)",
+      "name": "qwen3.5_27b_q4_k_m__e_commerce_product_catalogue__arithmetic__f001000__ctc05pct_attempt2.uvl",
+      "license": "cc-by-4.0",
+      "expect": {
+        "check": "The UVL has the following error that prevents reading it: Line 1:0 - mismatched input 'Syntax' expecting {<EOF>, NEWLINE, 'include', 'features', 'imports', 'namespace', 'constraints'}",
+        "repair": null
+      },
+      "note": "Not a model at all: an error message the LLM returned."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+namespace ECommerceProductCatalogue
+
+features
+	Catalogue {abstract}
+		mandatory
+			String ProductName
+			Real Price
+			Integer StockQuantity
+			Category {abstract}
+				alternative
+					Electronics
+					Clothing
+					HomeGoods
+			Availability {abstract}
+				or
+					InStock
+					PreOrder
+					BackOrder
+		optional
+			Boolean FeaturedItem
+			String DiscountCode
+
+constraints
+	Price > 0.0 & StockQuantity >= 0

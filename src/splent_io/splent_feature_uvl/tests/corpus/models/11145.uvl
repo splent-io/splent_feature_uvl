@@ -1,0 +1,22 @@
+namespace IndustrialRoboticsControl
+
+features
+	RobotControl {abstract}
+		mandatory
+			RobotType {abstract}
+				alternative
+					Autonomous
+					Teleoperated
+		_ControlSystem
+				or
+					ManualControl
+					AutomatedControl
+			String RobotName
+			Integer NumAxes
+		optional
+			Real MaxSpeed
+			Boolean IsSafetyEnabled
+			String Manufacturer
+
+constraints
+	len(RobotName) > 3 & NumAxes >= 4 => IsSafetyEnabled
