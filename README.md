@@ -86,12 +86,11 @@ published, the bytes its DOI cites, stays as it was. A model refused for
 anything else is left untouched and listed for a curator. `--dry-run`
 lists what would be repaired.
 
-`check --watch` is the check a periodic job runs, from cron like the other
-periodic commands of a product, daily say:
-
-```
-10 5 * * *   docker exec -u splent <web container> splent feature:uvl check --watch
-```
+`check --watch` is the feature's periodic job `uvl.check-watch`, daily at
+05:10, declared in `[tool.splent.schedule]`: the product's app runs it (the framework's scheduler, in the production
+profile), so nothing is set up on the host. The product moves it, changes its
+timeout or turns it off in its own `[tool.splent.schedule]`, by the job's id,
+and `splent schedule:list` shows when it runs next and how it last ended.
 
 It keeps what it found in the feature's state (`uvl/state/check.json` in
 the product's storage): for each model, what was read and whether it

@@ -19,7 +19,7 @@ dependencies = [
     "antlr4-python3-runtime==4.13.1",
     "dd==0.6.0",
     "flask-cors==6.0.2",
-    "splent_framework>=1.30.0",
+    "splent_framework>=1.36.0",
 ]
 
 [tool.uv]
@@ -142,3 +142,9 @@ UVL_IMPORT_MAX_SIZE = { type = "size", bind = "derivation", help = "Most an impo
 UVL_IMPORT_TIMEOUT = { type = "int", min = 1, max = 300, bind = "derivation", help = "Seconds the fetch of an imported model may take in all." }
 UVL_TRANSFORM_TIMEOUT = { type = "int", min = 10, bind = "deploy", help = "Seconds the derived formats of one model may take before they are left unmade." }
 UVL_TRANSFORM_MEMORY_MB = { type = "int", min = 128, bind = "deploy", help = "Megabytes making the derived formats of one model may use before they are left unmade." }
+
+# The periodic jobs of the feature, run by the product's app (the framework's
+# scheduler). A product moves one, changes its timeout or turns it off in
+# its own [tool.splent.schedule], by the job's id (uvl.<job>).
+[tool.splent.schedule]
+check-watch = { command = "check --watch", cron = "10 5 * * *", timeout = 21600, help = "Check the stored UVL models that are new or changed, and alert when some stop passing." }
