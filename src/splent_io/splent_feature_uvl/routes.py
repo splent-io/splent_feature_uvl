@@ -42,7 +42,7 @@ def auth_status():
     visitor gets a 401 with the pages where they can sign in, the same ones
     dataset's upload names. A signed-in user gets who they are, with the
     name, the affiliation and the ORCID their profile holds, or null for
-    what the product's profile does not keep. The contract is uvlhub
+    what the product's profile does not keep. The contract is version
     2.12's (CO-1).
     """
     if not current_user.is_authenticated:
@@ -92,7 +92,7 @@ def import_dataset():
     of that confirmation, with the form's CSRF token (the framework's, for
     every POST), fetches it through the safe fetch and opens dataset's
     upload form with it staged (remote_import.py). Without an address the
-    GET is the upload form, as uvlhub had it.
+    GET is the upload form, as version 2.12 had it.
     """
     form = DataSetForm()
     if request.method == "GET":
@@ -149,8 +149,8 @@ def valid(file_id):
 
 def _send_transformed_file(file_id, subdirectory):
     # Read by whoever may read the dataset, as the UVL itself, and a 404
-    # for anyone else: dataset's access policy (DS-2). uvlhub served these
-    # to anyone.
+    # for anyone else: dataset's access policy (DS-2). Version 2.12 served
+    # these to anyone.
     dataset_access.readable_or_404(hubfile_service.get_or_404(file_id).dataset)
 
     response = flamapy_service.send_transformed_file(file_id, subdirectory)

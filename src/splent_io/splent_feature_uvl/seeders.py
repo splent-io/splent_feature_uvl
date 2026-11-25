@@ -13,17 +13,16 @@ UVL_EXAMPLES = os.path.join(os.path.dirname(__file__), "uvl_examples")
 
 
 class UVLSeeder(BaseSeeder):
-    """uvlhub's twelve sample UVL models, three per sample dataset, and what
+    """Twelve sample UVL models, three per sample dataset, and what
     follows from them, in this order:
 
     1. each model stored as an upload stores one (HubfileService.store_file),
        under its key and with its checksum, which gives it its feature model
-       (the uvl type's handler): uvlhub seeded "checksum1" and the like;
+       (the uvl type's handler), not placeholders such as "checksum1";
     2. a feature model for any UVL model of the sample datasets that has
        none, one stored before this feature was installed;
-    3. the Glencoe, DIMACS and SPLOT files of every model: in uvlhub the
-       worker made them from the queue as the files were seeded, and here
-       the seeding process does, before it exits;
+    3. the Glencoe, DIMACS and SPLOT files of every model, made by the
+       seeding process before it exits rather than left to a queue worker;
     4. explore's index, when the product has explore, which may have seeded
        its index before the models were there.
 
@@ -64,7 +63,7 @@ class UVLSeeder(BaseSeeder):
     @staticmethod
     def _reindex():
         try:
-            search = service_proxy("UvlhubSearchService")
+            search = service_proxy("ExploreService")
             search.reindex_all()
         except KeyError:
             return  # no explore in the product

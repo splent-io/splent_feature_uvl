@@ -83,7 +83,7 @@ def write_formats(source: str, folder: str, formats: list) -> dict:
 
 def transform_hubfile(hubfile_id):
     """Transform the UVL model of a hubfile into the formats the hub makes
-    (formats.enabled: Glencoe JSON, SPLOT SPLX and DIMACS CNF in uvlhub),
+    (formats.enabled: Glencoe JSON, SPLOT SPLX and DIMACS CNF by default),
     each written under its key of the storage, whole or not at all. A
     format it cannot make takes away the one an earlier making left: that
     came of the model read otherwise, or of a writer that left part of it

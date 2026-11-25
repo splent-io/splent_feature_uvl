@@ -1,5 +1,5 @@
-"""The LaTeX export of a model (/hubfile/to_latex*, uvlhub's addresses,
-which CO-1 keeps)."""
+"""The LaTeX export of a model (/hubfile/to_latex*, the addresses of version
+2.12, which CO-1 keeps)."""
 
 import io
 import zipfile

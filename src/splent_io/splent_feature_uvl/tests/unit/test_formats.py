@@ -1,5 +1,5 @@
-"""The formats derived from a UVL model (ported from uvlhub's flamapy unit
-tests), and the check of a model, the uvl type's own."""
+"""The formats derived from a UVL model, and the check of a model, the uvl
+type's own."""
 
 from splent_io.splent_feature_uvl.formats import (
     DERIVED_FORMATS,

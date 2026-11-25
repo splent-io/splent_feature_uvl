@@ -1,5 +1,5 @@
 """/api/v1/auth/status, which flamapyIDE asks before it saves a model to the
-hub. The contract is uvlhub's (app/features/auth/routes.py in v2.12): a 401
+hub. The contract is version 2.12's: a 401
 with the ways in for a visitor, and the user for a signed-in session."""
 
 import pytest
@@ -74,7 +74,7 @@ def test_the_ways_in_are_the_ones_the_upload_names(test_client):
 def test_a_product_with_sign_up_or_orcid_links_it(test_client, blueprint, key):
     """Asked of the feature the product loads, not of the endpoint the link
     is built from, so a renamed endpoint fails here instead of dropping the
-    link uvlhub 2.12 gave."""
+    link version 2.12 gave."""
     if blueprint not in test_client.application.blueprints:
         pytest.skip(f"the product has no {blueprint}")
 

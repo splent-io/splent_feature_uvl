@@ -4,9 +4,8 @@ What a UVL model adds to hubfile's file workbench, in the room hubfile
 leaves there for the domain features (its hooks.py), so hubfile shows any
 file and knows nothing of UVL:
 
-- hubfile.workbench.panel(kind): a hub of UVL models browses models, as
-  uvlhub does, and its workbench remembers the panels it collapsed where
-  uvlhub's did,
+- hubfile.workbench.panel(kind): a hub of UVL models browses models, and its
+  workbench remembers the panels it collapsed under UVL_WORKBENCH_STORAGE,
 - hubfile.workbench.file_view(hubfile): how a UVL model is shown, in the
   editor's uvl mode under the UVL logo,
 - hubfile.workbench.export_items and file_urls: the derived formats the hub
@@ -44,8 +43,9 @@ def _is_uvl(hubfile) -> bool:
 def workbench_panel(kind):
     """What hubfile's workbench and upload zone call the files of a hub
     whose one type is the UVL model (``kind``, None when it takes several):
-    models, and the panel's state under uvlhub.wb.panel.*, the keys
-    uvlhub's workbench kept it under."""
+    models, and the panel's state under <UVL_WORKBENCH_STORAGE>.panel.*, the
+    prefix a hub sets to keep the keys its visitors' browsers already hold."""
+    from splent_io.splent_feature_uvl.config import DEFAULT_WORKBENCH_STORAGE
     from splent_io.splent_feature_uvl.artifact import UVL_TYPE
 
     if kind is None or kind.name != UVL_TYPE:
@@ -53,7 +53,8 @@ def workbench_panel(kind):
     return {
         "noun": "model",
         "nouns": "models",
-        "storage": "uvlhub.wb",
+        "storage": current_app.config.get("UVL_WORKBENCH_STORAGE")
+        or DEFAULT_WORKBENCH_STORAGE,
         "example": "models/feature.uvl",
     }
 

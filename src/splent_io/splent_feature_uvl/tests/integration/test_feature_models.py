@@ -1,5 +1,5 @@
-"""FeatureModelService against a real database (ported from uvlhub's
-featuremodel tests), and the column this feature adds to Hubfile."""
+"""FeatureModelService against a real database, and the column this feature
+adds to Hubfile."""
 
 import os
 

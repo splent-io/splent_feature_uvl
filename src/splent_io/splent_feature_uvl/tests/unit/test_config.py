@@ -139,3 +139,31 @@ def test_the_formats_choose_among_the_three():
     except ValueError:
         return
     raise AssertionError("pdf passed as a derived format")
+
+
+def test_the_workbench_keeps_its_panels_under_a_neutral_prefix(monkeypatch):
+    monkeypatch.delenv("UVL_WORKBENCH_STORAGE", raising=False)
+    app = Flask(__name__)
+
+    inject_config(app)
+
+    assert app.config["UVL_WORKBENCH_STORAGE"] == "uvl.wb"
+    assert _splent()["config"]["UVL_WORKBENCH_STORAGE"] == "uvl.wb"
+
+
+def test_a_hub_sets_the_prefix_its_visitors_browsers_already_hold(monkeypatch):
+    monkeypatch.setenv("UVL_WORKBENCH_STORAGE", "acmehub.wb")
+    app = Flask(__name__)
+
+    inject_config(app)
+
+    assert app.config["UVL_WORKBENCH_STORAGE"] == "acmehub.wb"
+    storage = parse_schema(
+        "splent_feature_uvl", _splent()["config_schema"], _splent()["config"]
+    ).get("UVL_WORKBENCH_STORAGE")
+    assert storage.convert("acmehub.wb") == "acmehub.wb"
+    try:
+        storage.convert("no spaces or slashes/")
+    except ValueError:
+        return
+    raise AssertionError("a prefix with a space and a slash passed")

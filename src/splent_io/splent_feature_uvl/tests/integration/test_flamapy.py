@@ -1,5 +1,5 @@
-"""FlamapyService against real files and a real database (ported from
-uvlhub's flamapy tests, with run_task where it had the RQ queue)."""
+"""FlamapyService against real files and a real database, with run_task in
+place of a queue."""
 
 from unittest.mock import patch
 

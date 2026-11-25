@@ -3,8 +3,8 @@
 The `uvl` feature of a [SPLENT](https://splent.io) product line: the UVL
 artifact type of a hub. It is everything a hub needs to hold models of the
 Universal Variability Language, on top of a core that holds any file
-(dataset and hubfile). uvlhub is the hub that selects it, and a hub without
-it takes its own kind of files with no UVL anywhere.
+(dataset and hubfile). A hub of UVL models selects it, and a hub without it
+takes its own kind of files with no UVL anywhere.
 
 A SPLENT feature is a Python package that a product composes with others:
 its models, routes, services, templates and hooks are registered when the
@@ -49,8 +49,8 @@ hubfile keeps a registry of the file types a hub takes (its
   0.8.0) takes its feature model with it and is counted off;
 - once the transaction commits, each model is transformed into the formats
   `UVL_DERIVED_FORMATS` keeps, Glencoe, DIMACS and SPLOT by default, under
-  the model's key in hubfile's storage. A dataset's archive carries them as
-  uvlhub did (`glencoe/<folder>/model.json`), and `/flamapy/to_glencoe`,
+  the model's key in hubfile's storage. A dataset's archive carries them in
+  a folder per format (`glencoe/<folder>/model.json`), and `/flamapy/to_glencoe`,
   `/flamapy/to_cnf` and `/flamapy/to_splot` hand them over to whoever may
   read the dataset.
 - DIMACS and SPLOT hold the Boolean part of a model only, and flamapy
@@ -108,7 +108,7 @@ Two runs at once: the second says so and stops.
 
 ### The feature model
 
-`FeatureModel` is one per UVL model, in uvlhub's table, `feature_model`,
+`FeatureModel` is one per UVL model, in the table `feature_model`,
 and each file points at it through `Hubfile.feature_model_id`, a column this
 feature adds to hubfile's table. The extension is declared
 (`[tool.splent.refinement.extends]`), and this feature's migrations own the
@@ -125,8 +125,8 @@ leaves for a model (`hooks.py`):
 - "Export to LaTeX" shows the model as a uvlhighlight listing, or hands
   over a ZIP with the `.tex` and the uvlhighlight package (José Miguel
   Horcas', LPPL-1.3c, shipped with its licence) so it compiles:
-  `/hubfile/to_latex/<id>` and `/hubfile/to_latex_zip/<id>`, uvlhub's
-  addresses;
+  `/hubfile/to_latex/<id>` and `/hubfile/to_latex_zip/<id>`, the addresses
+  of version 2.12;
 - "Open with Flamapy IDE" opens the model in `FLAMAPY_IDE_URL`.
 
 On a file that is not a model none of it shows. On dataset's upload form,
@@ -159,7 +159,7 @@ flamapyIDE (https://ide.flamapy.org) saves a model to the hub with the
 user's session, from its own site. This feature owns that bridge (UV-11,
 `ide.py`):
 
-- `GET /api/v1/auth/status` tells the IDE who is signed in, with uvlhub
+- `GET /api/v1/auth/status` tells the IDE who is signed in, with version
   2.12's contract (CO-1). A visitor gets a 401 with `authenticated: false`,
   a message naming the site and a `login_url`, plus `signup_url` and
   `orcid_url` when the product serves those pages, the ones dataset's
@@ -180,7 +180,7 @@ the session outside CSRF, so any site could then post a model as the user.
 ## What dataset calls the files
 
 On a hub whose one file type is the UVL model, dataset's pages call a
-dataset's files models, as uvlhub always has ("3 models", "No models in
+dataset's files models ("3 models", "No models in
 this dataset yet"): this feature fills dataset's `dataset.files.nouns`
 (dataset 0.12.0 or later) with the words of its workbench panel. A hub
 that takes other files too keeps dataset's "files".
@@ -213,6 +213,7 @@ anyone may read. An older statistics counted them itself, through
 | `UVL_IMPORT_ALLOWED_HOSTS` | list of host names | `["ide.flamapy.org", "raw.githubusercontent.com"]` | The hosts a model may be imported from by URL. `DATASET_IMPORT_ALLOWED_HOSTS` in dataset up to 0.5 |
 | `UVL_IMPORT_MAX_SIZE` | size | `"10M"` | The most an imported model may have. `0` keeps the default, since an import always has a cap. `DATASET_IMPORT_MAX_BYTES` in dataset up to 0.5 |
 | `UVL_IMPORT_TIMEOUT` | int, `1` to `300` | `15` | The seconds the fetch of an imported model may take in all |
+| `UVL_WORKBENCH_STORAGE` | str | `"uvl.wb"` | The browser storage prefix under which the workbench keeps the panels a visitor collapsed (`<prefix>.panel.*`). A hub whose visitors' browsers already hold them under another prefix sets it, so they keep their panels |
 
 Each one has its type in `[tool.splent.config_schema]`, which
 `product:validate` checks a product's value against and the framework
@@ -264,8 +265,8 @@ read a model, so it loads after both. explore and statistics name no
 artifact type, and this feature fills their registries when the product has
 them, so neither requires it.
 
-`docs/openhubs_spl.uvl.patch` is the change of `splent_spl_openhubs`'s
-`openhubs_spl.uvl` that came with this feature, applied since:
+This feature came with a change to `splent_spl_openhubs`'s
+`openhubs_spl.uvl`, applied since:
 
 - the `uvl` group's two packages, featuremodel and flamapy, became one node,
   `uvl`, with this package, and factlabel and generator stayed its children;
@@ -276,11 +277,11 @@ them, so neither requires it.
   with `home_newest`, `home_most_items` and `home_most_rated`), and
   `home_most_rated => rating`.
 
-The patch also turned `statistics => featuremodel` into
+That change also turned `statistics => featuremodel` into
 `statistics => uvl`, which a later version of the model dropped once
-statistics took its slots from a registry. uvlhub validates in its six
-phases with `DATASET_HOME_ORDER = "items"`, and a product that asks for the
-best rated first without rating does not.
+statistics took its slots from a registry. A product validates in its six
+phases with `DATASET_HOME_ORDER = "items"`, and one that asks for the best
+rated first without rating does not.
 
 ## Frontend
 
@@ -329,8 +330,8 @@ Besides what the bundle ships, a few files of others live in
 | `uvlhighlight` | 1.3 | LPPL-1.3c | The LaTeX export's ZIP, so its .tex compiles. A missing package is a 500, not a ZIP that does not compile. Declared in `splent.vendored`, with the sha256 of its `.sty`, so the release checks it and lists it in the SBOM; LPPL is a licence the release gate names for review |
 | `uvl/uvl_logo.svg` | | See below | The header of the workbench's panel on a UVL model |
 
-The UVL logo is the one uvlhub drew from its own static folder. It comes
-with no licence statement, and uvlhub's repository declares none, so it is
+The UVL logo comes from the repository this feature was ported from. It
+comes with no licence statement, and that repository declares none, so it is
 shipped as the Universal Variability Language's mark, to name the language
 in the panel, and its terms are still to be confirmed with the UVL authors.
 The "Open with Flamapy IDE" link draws the IDE's logo from the product's

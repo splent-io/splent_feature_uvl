@@ -30,6 +30,10 @@ DEFAULT_DERIVED_FORMATS = "glencoe,dimacs,splot"
 DEFAULT_IMPORT_HOSTS = "ide.flamapy.org,raw.githubusercontent.com"
 DEFAULT_IMPORT_MAX_SIZE = 10 * 1024 * 1024
 DEFAULT_IMPORT_TIMEOUT = 15
+# The browser storage prefix under which the workbench keeps the panels it
+# collapsed. A hub that already kept them under another prefix sets it, so
+# its visitors keep their panels.
+DEFAULT_WORKBENCH_STORAGE = "uvl.wb"
 
 
 def names(value) -> list[str]:
@@ -99,5 +103,8 @@ def inject_config(app):
             "UVL_IMPORT_TIMEOUT": _int(
                 os.getenv("UVL_IMPORT_TIMEOUT", ""), DEFAULT_IMPORT_TIMEOUT
             ),
+            # The browser storage prefix of the workbench's panels (hooks.py).
+            "UVL_WORKBENCH_STORAGE": os.getenv("UVL_WORKBENCH_STORAGE", "").strip()
+            or DEFAULT_WORKBENCH_STORAGE,
         }
     )

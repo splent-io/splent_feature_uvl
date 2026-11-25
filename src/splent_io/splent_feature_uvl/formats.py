@@ -9,7 +9,7 @@ model's key::
     datasets/<dataset_id>/derived/<hubfile_id>/splot     model.splx
 
 They are registered as derived formats of the uvl type in hubfile's registry
-(register), so a dataset's archive carries them as uvlhub did, in a folder
+(register), so a dataset's archive carries them in a folder
 per format that mirrors the folders of the models (glencoe/<sub>/model.json),
 and storage-migrate takes along the ones the layout of hubfile 0.4 kept
 beside each model.
@@ -27,7 +27,7 @@ from splent_io.splent_feature_uvl.artifact import UVL_TYPE
 #: The file type they derive from.
 SOURCE_TYPE = UVL_TYPE
 
-# format name -> file extension of the derived artifact, in uvlhub's order
+# format name -> file extension of the derived artifact, in the order shown
 DERIVED_FORMATS = {
     "glencoe": ".json",
     "dimacs": ".cnf",
@@ -47,7 +47,7 @@ DESCRIPTIONS = {
 
 
 def enabled(config=None) -> list[str]:
-    """The formats UVL_DERIVED_FORMATS keeps, in uvlhub's order: all of them
+    """The formats UVL_DERIVED_FORMATS keeps, in DERIVED_FORMATS' order: all of them
     when it names none, or outside an app."""
     if config is None:
         config = current_app.config if has_app_context() else {}

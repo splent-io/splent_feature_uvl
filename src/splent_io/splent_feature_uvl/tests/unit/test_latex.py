@@ -1,4 +1,4 @@
-"""A UVL model as LaTeX (ported from uvlhub's hubfile unit tests)."""
+"""A UVL model as LaTeX."""
 
 import io
 import zipfile

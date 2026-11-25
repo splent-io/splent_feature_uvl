@@ -1,5 +1,5 @@
-"""CLI commands contributed by splent_feature_uvl (uvlhub's rosemary
-formats:generate and formats:pending).
+"""CLI commands contributed by splent_feature_uvl: making the derived formats
+of the stored models, and checking and repairing the models themselves.
 
 Exposed under the ``feature:uvl`` group::
 

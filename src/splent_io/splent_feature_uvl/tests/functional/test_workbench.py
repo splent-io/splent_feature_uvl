@@ -91,19 +91,22 @@ def test_a_file_that_is_not_a_model_gets_none_of_it(
     assert f'"latex": "/hubfile/to_latex/{ids["notes"]}"' not in body
 
 
-def test_a_hub_of_models_browses_models(test_client):
+def test_a_hub_of_models_browses_models(test_client, monkeypatch):
     """hubfile's workbench and upload zone call the files of a hub whose
-    one type is the UVL model as uvlhub does, and keep the panels' state
-    where uvlhub's workbench did; a hub of any other files keeps hubfile's
-    words (hubfile.workbench.panel)."""
+    one type is the UVL model models, and keep the panels' state under
+    UVL_WORKBENCH_STORAGE; a hub of any other files keeps hubfile's words
+    (hubfile.workbench.panel)."""
     from splent_io.splent_feature_hubfile import artifacts
 
     from splent_io.splent_feature_uvl.hooks import workbench_panel
 
+    monkeypatch.setitem(
+        test_client.application.config, "UVL_WORKBENCH_STORAGE", "uvl.wb"
+    )
     with test_client.application.app_context():
         panel = workbench_panel(artifacts.get_type("uvl"))
         assert (panel["noun"], panel["nouns"]) == ("model", "models")
-        assert panel["storage"] == "uvlhub.wb"
+        assert panel["storage"] == "uvl.wb"
         assert panel["example"].endswith(".uvl")
         assert workbench_panel(artifacts.get_type("file")) == {}
         assert workbench_panel(None) == {}
@@ -113,8 +116,8 @@ def test_dataset_counts_the_models_of_a_hub_of_models(
     test_client, make_user, make_dataset, make_hubfile, monkeypatch
 ):
     """dataset's page counts a dataset's files in the words uvl gives it
-    (dataset.files.nouns), as uvlhub always did; a hub that takes other
-    files too keeps dataset's."""
+    (dataset.files.nouns); a hub that takes other files too keeps
+    dataset's."""
     from splent_io.splent_feature_uvl.hooks import dataset_nouns
 
     _dataset(test_client, make_user, make_dataset, make_hubfile)
@@ -132,17 +135,39 @@ def test_dataset_counts_the_models_of_a_hub_of_models(
         assert "<li>1 model</li>" in body
 
 
-def test_the_workbench_of_a_model_reads_as_uvlhubs(
-    test_client, make_user, make_dataset, make_hubfile
+def test_the_workbench_of_a_model_speaks_of_models(
+    test_client, make_user, make_dataset, make_hubfile, monkeypatch
 ):
+    monkeypatch.setitem(
+        test_client.application.config, "UVL_WORKBENCH_STORAGE", "uvl.wb"
+    )
     _dataset(test_client, make_user, make_dataset, make_hubfile)
 
     body = test_client.get("/doi/10.1234/test1/").data.decode()
 
     for words in ("Models</h2>", "Go to model", "Open a model", "No models match."):
         assert words in body
-    # The view it chose, where uvlhub kept the state of its panels.
-    assert '"panelStorage": "uvlhub.wb"' in body
+    assert '"panelStorage": "uvl.wb"' in body
+
+
+def test_a_hub_keeps_the_panels_under_the_prefix_it_sets(
+    test_client, make_user, make_dataset, make_hubfile, monkeypatch
+):
+    """A hub whose visitors' browsers hold the panels under another prefix
+    sets UVL_WORKBENCH_STORAGE, and the workbench reads and writes there."""
+    from splent_io.splent_feature_hubfile import artifacts
+
+    from splent_io.splent_feature_uvl.hooks import workbench_panel
+
+    monkeypatch.setitem(
+        test_client.application.config, "UVL_WORKBENCH_STORAGE", "acmehub.wb"
+    )
+    _dataset(test_client, make_user, make_dataset, make_hubfile)
+
+    with test_client.application.app_context():
+        assert workbench_panel(artifacts.get_type("uvl"))["storage"] == "acmehub.wb"
+    body = test_client.get("/doi/10.1234/test1/").data.decode()
+    assert '"panelStorage": "acmehub.wb"' in body
 
 
 def test_without_an_ide_there_is_no_ide_link(
