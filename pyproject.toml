@@ -19,7 +19,7 @@ dependencies = [
     "antlr4-python3-runtime==4.13.1",
     "dd==0.6.0",
     "flask-cors==6.0.2",
-    "splent_framework>=1.36.0",
+    "splent_framework>=1.47.0",
 ]
 
 [tool.uv]
