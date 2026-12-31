@@ -11,7 +11,6 @@ from flamapy.metamodels.fm_metamodel.transformations import (
 from flamapy.metamodels.pysat_metamodel.transformations import DimacsWriter, FmToPysat
 
 from flask import current_app
-from splent_framework.db import db
 from splent_framework.tasks.isolated import IsolatedFailed, run_isolated
 
 from splent_io.splent_feature_hubfile.storage import StorageService
@@ -92,11 +91,10 @@ def transform_hubfile(hubfile_id):
     After the commit that stored the model (hubfile's run_task), in an app
     context of its own: it reads the row and its content.
     """
-    from splent_io.splent_feature_hubfile.models import Hubfile
-
     from splent_io.splent_feature_uvl.formats import DERIVED_FORMATS, enabled
+    from splent_io.splent_feature_uvl.repositories import ModelFileRepository
 
-    hubfile = db.session.get(Hubfile, hubfile_id)
+    hubfile = ModelFileRepository().get_by_id(hubfile_id)
     if hubfile is None:
         logger.error(f"Hubfile {hubfile_id} not found. Aborting transformation.")
         return

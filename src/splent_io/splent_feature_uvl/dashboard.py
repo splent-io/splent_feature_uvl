@@ -9,21 +9,12 @@ may read: the context statistics hands every slot.
 """
 
 from flask_babel import lazy_gettext as _l
-from sqlalchemy import func
 
-from splent_framework.db import db
-from splent_io.splent_feature_uvl.models import FeatureModel
-
-
-def _shown(context):
-    return FeatureModel.dataset_id.in_(context.shown_ids or [-1])
+from splent_io.splent_feature_uvl.repositories import FeatureModelRepository
 
 
 def feature_models(context) -> int:
-    return int(
-        db.session.query(func.count(FeatureModel.id)).filter(_shown(context)).scalar()
-        or 0
-    )
+    return FeatureModelRepository().count_in(context.shown_ids)
 
 
 def models_per_dataset(context) -> float:
@@ -33,18 +24,7 @@ def models_per_dataset(context) -> float:
 
 def most_models(context, limit):
     """(dataset, its number of models), the most first."""
-    from splent_io.splent_feature_dataset.models import DataSet
-
-    count = func.count(FeatureModel.id)
-    return (
-        db.session.query(DataSet, count)
-        .join(FeatureModel, FeatureModel.dataset_id == DataSet.id)
-        .filter(_shown(context))
-        .group_by(DataSet.id)
-        .order_by(count.desc(), DataSet.id.desc())
-        .limit(limit)
-        .all()
-    )
+    return FeatureModelRepository().datasets_with_most(context.shown_ids, limit)
 
 
 def register(slots) -> None:

@@ -27,7 +27,10 @@ from splent_io.splent_feature_hubfile.tasks import run_task
 
 from splent_io.splent_feature_uvl.artifact import UVL_TYPE
 from splent_io.splent_feature_uvl.models import FeatureModel
-from splent_io.splent_feature_uvl.repositories import FeatureModelRepository
+from splent_io.splent_feature_uvl.repositories import (
+    FeatureModelRepository,
+    ModelFileRepository,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -262,14 +265,10 @@ class FlamapyService:
         a few huge models take each the whole UVL_TRANSFORM_TIMEOUT, and the
         thousands of small ones get their formats before them."""
         from splent_io.splent_feature_hubfile.artifacts import type_of
-        from splent_io.splent_feature_hubfile.models import Hubfile
 
-        query = Hubfile.query
-        if dataset_id is not None:
-            query = query.filter(Hubfile.dataset_id == dataset_id)
         return [
             hubfile
-            for hubfile in query.order_by(Hubfile.size, Hubfile.id).all()
+            for hubfile in ModelFileRepository().by_size(dataset_id)
             if type_of(hubfile) == UVL_TYPE
         ]
 
