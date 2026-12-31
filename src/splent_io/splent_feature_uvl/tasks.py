@@ -39,11 +39,15 @@ def _write_dimacs(fm, path):
 # Each derived format and how it is written from the model flamapy read.
 WRITERS = {"glencoe": _write_glencoe, "splot": _write_splot, "dimacs": _write_dimacs}
 
-#: The formats that hold the Boolean part of a model only. flamapy writes
-#: them leaving out, without a word, the constraints above that level
-#: (arithmetic, aggregate and string ones: flamapy/flamapy#5), so for a model
-#: that has any they would describe another model, and they are not made.
-BOOLEAN_FORMATS = {"dimacs", "splot"}
+#: The formats that hold the Boolean part of a model only. For a model with
+#: constraints above that level (arithmetic, aggregate and string ones)
+#: flamapy writes DIMACS and SPLOT leaving them out, without a word
+#: (flamapy/flamapy#5), and refuses to write Glencoe. None of them is made.
+BOOLEAN_FORMATS = {"dimacs", "glencoe", "splot"}
+
+#: How the reason starts when a format cannot hold the model. Nothing broke:
+#: it is said in the log and nobody is alerted.
+NOT_MADE = "not made: "
 
 
 def _beyond_boolean(fm) -> list:
@@ -67,7 +71,7 @@ def write_formats(source: str, folder: str, formats: list) -> dict:
     for fmt in formats:
         if beyond and fmt in BOOLEAN_FORMATS:
             outcome[fmt] = (
-                f"not made: {len(beyond)} constraint(s) of the model are above "
+                f"{NOT_MADE}{len(beyond)} constraint(s) of the model are above "
                 f"the Boolean level, which {fmt} cannot hold ({beyond[0].ast})"
             )
             continue
@@ -126,9 +130,12 @@ def transform_hubfile(hubfile_id):
             for fmt in formats:
                 error = outcome.get(fmt, "not written")
                 if error:
-                    logger.error(
-                        f"Error in the {fmt} transformation of hubfile {hubfile_id}: {error}"
-                    )
+                    if error.startswith(NOT_MADE):
+                        logger.info(f"{fmt} of hubfile {hubfile_id} {error}")
+                    else:
+                        logger.error(
+                            f"Error in the {fmt} transformation of hubfile {hubfile_id}: {error}"
+                        )
                     if storage.discard_derived(hubfile, fmt, DERIVED_FORMATS[fmt]):
                         logger.info(
                             f"The old {fmt} file of hubfile {hubfile_id} was taken away"

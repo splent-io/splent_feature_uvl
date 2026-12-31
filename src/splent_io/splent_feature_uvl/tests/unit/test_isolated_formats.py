@@ -44,9 +44,11 @@ def test_a_model_above_the_boolean_level_gets_no_boolean_formats(tmp_path):
     source = tmp_path / "priced.uvl"
     source.write_text(PRICED)
 
-    outcome = tasks.write_formats(str(source), str(tmp_path), ["dimacs", "splot"])
+    outcome = tasks.write_formats(
+        str(source), str(tmp_path), ["dimacs", "glencoe", "splot"]
+    )
 
-    for fmt in ("dimacs", "splot"):
+    for fmt in ("dimacs", "glencoe", "splot"):
         assert "above the Boolean level" in outcome[fmt]
         assert not (tmp_path / fmt).exists()
 

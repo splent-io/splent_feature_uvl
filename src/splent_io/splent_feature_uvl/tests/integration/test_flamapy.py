@@ -1,6 +1,7 @@
 """FlamapyService against real files and a real database, with run_task in
 place of a queue."""
 
+import logging
 from unittest.mock import patch
 
 import pytest
@@ -251,10 +252,11 @@ constraints
 
 
 def test_a_format_that_cannot_be_made_takes_the_old_one_away(
-    clean_database, storage, make_user, make_dataset, make_hubfile
+    clean_database, storage, make_user, make_dataset, make_hubfile, caplog
 ):
     """The DIMACS and SPLOT files of a model above the Boolean level would
-    describe it without those constraints: one made before is not served."""
+    describe it without those constraints: one made before is not served.
+    The model is as it should be, so nobody is alerted."""
     with patch("splent_io.splent_feature_hubfile.tasks.run_task"):
         hubfile = make_hubfile(
             make_dataset(make_user()), name="priced.uvl", content=PRICED_UVL
@@ -266,3 +268,4 @@ def test_a_format_that_cannot_be_made_takes_the_old_one_away(
     assert not _derived(hubfile, "dimacs")
     assert not _derived(hubfile, "splot")
     assert set(missing_derived_formats(hubfile)) == {"glencoe", "dimacs", "splot"}
+    assert not [r for r in caplog.records if r.levelno >= logging.ERROR]

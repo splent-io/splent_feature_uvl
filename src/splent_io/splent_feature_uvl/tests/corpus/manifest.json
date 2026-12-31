@@ -506,7 +506,7 @@
       "expect": {
         "check": null,
         "formats": {
-          "glencoe": "error",
+          "glencoe": "beyond_boolean",
           "dimacs": "beyond_boolean",
           "splot": "beyond_boolean"
         }
@@ -625,7 +625,7 @@
       "expect": {
         "check": null,
         "formats": {
-          "glencoe": "error",
+          "glencoe": "beyond_boolean",
           "dimacs": "beyond_boolean",
           "splot": "beyond_boolean"
         }
@@ -643,7 +643,7 @@
       "expect": {
         "check": null,
         "formats": {
-          "glencoe": "error",
+          "glencoe": "beyond_boolean",
           "dimacs": "beyond_boolean",
           "splot": "beyond_boolean"
         }
@@ -660,7 +660,7 @@
       "expect": {
         "check": null,
         "formats": {
-          "glencoe": "error",
+          "glencoe": "beyond_boolean",
           "dimacs": "beyond_boolean",
           "splot": "beyond_boolean"
         }
@@ -748,7 +748,7 @@
       "expect": {
         "check": null,
         "formats": {
-          "glencoe": "error",
+          "glencoe": "beyond_boolean",
           "dimacs": "beyond_boolean",
           "splot": "beyond_boolean"
         }
@@ -766,7 +766,7 @@
       "expect": {
         "check": null,
         "formats": {
-          "glencoe": "error",
+          "glencoe": "beyond_boolean",
           "dimacs": "beyond_boolean",
           "splot": "beyond_boolean"
         }
